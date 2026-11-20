@@ -463,7 +463,16 @@
     "README.md",
     "docs/DISCLOSURE.md",
     "PUBLICATION-CANDIDATE.md",
-    "docs/PUBLICATION-PROVENANCE.json"
+    "docs/PUBLICATION-PROVENANCE.json",
+    "docs/PUBLICATION-PLAN.md"
   ],
-  "ownerApproval": "REQUIRED_BEFORE_PUBLICATION"
+  "ownerApproval": "REQUIRED_BEFORE_PUBLICATION",
+  "testedSnapshot": "8376948fa4732fb720ee9360d907e93e4b212560",
+  "validation": {
+    "offlineInstall": true,
+    "tests": 145,
+    "failures": 0,
+    "productionBuild": "PASS",
+    "runtimeMatchesSource": true
+  }
 }

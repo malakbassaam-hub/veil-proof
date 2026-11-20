@@ -5,3 +5,7 @@ Prepared offline from original commit `b56f91f1157f248eb48fd381dbb9250cc9d3daf3`
 Five unknown-rights assets and the private planning DOCX are excluded from this tree and its entire history. Asset names in historical reports refer to the preserved original archive, not files shipped here. See docs/PUBLICATION-PROVENANCE.json for the exact filter and source manifest. The original asset-rights blocker is resolved by exclusion for this candidate only.
 
 Owner approval is still required for project/code rights, the disclosed snapshot-history approach, account/repository/visibility and any subsequent publication. No remote, push, deployment, Firebase change or model call was made. Original chronological reports can describe older blockers; this candidate note describes the filtered distribution.
+
+## Observed local validation
+
+Tested initial snapshot: `8376948fa4732fb720ee9360d907e93e4b212560`. Offline install (`npm ci --offline --ignore-scripts --audit=false --fund=false`) completed; 145/145 tests passed; Vite 8.3.7 production build passed with 39 modules. Runtime/source/package files match the disclosed original snapshot exactly, apart from the explicitly excluded unused source artwork. Only veil-proof.svg remains in public and in the built static root; unverified favicon/icons are absent. No .env.local, original Git ancestry, original object storage or remotes are present. This follow-up documentation commit changes no tested runtime or tests. Publication is still subject to owner approval.
