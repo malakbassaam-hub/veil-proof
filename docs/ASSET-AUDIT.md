@@ -1,0 +1,22 @@
+# Asset audit and filtered distribution
+
+Date: 2026-11-20. Scope: every tracked image/vector/document asset plus original production output. No external license lookup or network call was made; absent rights evidence is treated conservatively.
+
+| Asset | Observed references / build | Rights and distribution decision |
+|---|---|---|
+| src/assets/hero.png | 13057 bytes, 326 × 356. No runtime/test/CSS reference or build output; documentation mentions only. | Rights unknown; exclude from candidate tree and every candidate Git object. Original and initial private backup hashes match. |
+| src/assets/vite.svg | Unused source asset, not emitted | No retained asset-specific permission; exclude. |
+| src/assets/javascript.svg | Unused source asset, not emitted | No retained asset-specific permission; exclude. |
+| public/favicon.svg | No active runtime reference, but Vite copies it to original dist | Rights unverified; exclude from candidate source/public output/history. |
+| public/icons.svg | No active runtime reference, but Vite copies it to original dist | Rights unverified; exclude from candidate source/public output/history. |
+| public/veil-proof.svg | Referenced by index.html and workspace brand; generated original VP geometry in recovery | Project Apache-2.0 artwork, include; owner confirms project distribution rights. |
+| docs/screenshots/2026-11-20-sprint-2-{desktop,mobile,workbench-mobile}.png | Three original captures of the project UI; no external photos/logos | Project documentation captures, include under project license; owner confirms rights to underlying project. |
+| docs/VEIL-PROOF-Master-Plan.docx | Private planning text; no embedded media/objects | Conservatively exclude from publication snapshot; preserved in original and backup. Not needed by install/tests/build. |
+
+No tracked fonts, audio or video were found. Inline graph SVG is original application code; no third-party graph or icon package was introduced. Firebase/Gemini names are descriptive UI text, not logos. Dependency licenses and retained texts are separately inventoried in THIRD-PARTY-LICENSES.md / THIRD-PARTY-NOTICES.txt.
+
+The five unverified originals remain byte-identical to `C:\Users\user\AppData\Local\Temp\veil-proof-recovery-20261120-155913`; the hero SHA-256 is `881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c`. Machine inventory: `reports/evidence/2026-11-20-closeout-assets.json`. No original file/history is removed or rewritten.
+
+The publication export copies only committed, allowed files into a new directory and uses git init, never clone/filter-repo/rebase. It has no source ancestry, old refs, remotes, reflogs or imported object database. It retains accurate pre-existing-code disclosure and the original source commit in a provenance manifest; a new root commit does not claim new authorship. The original complete history remains private and preserved. Unknown future artwork fails the allowlist.
+
+The original repository and original dist remain unsuitable for unfiltered publication. The isolated filtered candidate can be locally verified for owner review; publication still requires approval of project rights, the disclosed snapshot approach, destination account/name/visibility and push. Choosing the original full history instead requires resolving excluded-asset rights first.

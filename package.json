@@ -1,0 +1,24 @@
+{
+  "name": "veil-proof",
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "test:browser": "node scripts/browser-smoke.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "firebase": "^13.2.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "$@grpc/grpc-js"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-20T16:11:45.352Z",
+  "newNetworkCalls": 0,
+  "artifact": {
+    "name": "g1-negative-control-live.json",
+    "sha256": "c25b32f10c99804651e651c2d57763b8e8bdad81ef740b5e999a287eb54e6f8a"
+  },
+  "captureSource": {
+    "name": "g1-negative-control.mjs",
+    "sha256": "6ff5b95dab65f9bf934bb5743ece941927adcb1285618a3c85f99821864cfd9e",
+    "acceptsResponseWhileNoPostBound": true,
+    "choosesFirstResponse": true,
+    "savedProjectionDropsRequestIds": true,
+    "savedProjectionDropsResponseBody": true
+  },
+  "review": {
+    "classification": "BLOCKED_MISSING_POST_CORRELATION",
+    "retainedTransportStatus": 200,
+    "retainedContentType": "text/html",
+    "retainedNegativeControlPassed": false,
+    "headerRemovalReported": true,
+    "interceptedRequestCount": 1,
+    "requestAndResponseIdsRetained": false,
+    "sdkUiReportedStatus": 401,
+    "sdkUiReportsInvalidAppCheck": true,
+    "liveVerificationPerformed": false,
+    "t7PassEstablished": false,
+    "note": "Unbound response metadata and SDK/UI error text have different provenance. Neither is a newly observed POST response."
+  },
+  "proven": {
+    "unboundResponseCanBeSelected": true,
+    "artifactCannotCorrelate200ToInterceptedPost": true,
+    "ui401IsAnSdkErrorObservation": true
+  },
+  "notProven": [
+    "The actual method/origin of the retained text/html 200 response",
+    "The actual HTTP status/body of the header-stripped POST",
+    "The original report assertion that a live dry-run artifact independently reproduced the same response"
+  ],
+  "hypothesis": "A preflight or unrelated matching-URL event can be chosen before the intercepted POST; offline replay demonstrates the flaw, not the historical event identity.",
+  "classification": {
+    "captureQuality": "FAIL",
+    "t7": "BLOCKED",
+    "positiveG1": "Historical positive evidence retained; not replayed"
+  }
+}

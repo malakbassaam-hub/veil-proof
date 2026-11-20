@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-20T14:41:56.018Z",
+  "environment": "Chrome/157.0.8103.79",
+  "origin": "http://127.0.0.1:5204",
+  "checks": [
+    {
+      "name": "G1 blocked before App Check",
+      "pass": true
+    },
+    {
+      "name": "G2 blocked before review",
+      "pass": true
+    },
+    {
+      "name": "workspace navigation has five working section targets",
+      "pass": true
+    },
+    {
+      "name": "evidence starts empty without a fabricated receipt",
+      "pass": true
+    },
+    {
+      "name": "G2 7 pseudonymous nodes and 8 edges",
+      "pass": true
+    },
+    {
+      "name": "stepper reflects review rather than cloud success",
+      "pass": true
+    },
+    {
+      "name": "payload has no originals or map",
+      "pass": true
+    },
+    {
+      "name": "exact payload hash",
+      "pass": true
+    },
+    {
+      "name": "graph has seven keyboard nodes, eight directed edges and table rows",
+      "pass": true
+    },
+    {
+      "name": "graph keyboard focus shows details",
+      "pass": true
+    },
+    {
+      "name": "original labels toggle is local and leaves outgoing bytes unchanged",
+      "pass": true
+    },
+    {
+      "name": "approval cannot bypass App Check",
+      "pass": true
+    },
+    {
+      "name": "denial has deterministic provenance and no egress",
+      "pass": true
+    },
+    {
+      "name": "denial rehydrates locally",
+      "pass": true
+    },
+    {
+      "name": "sanitized receipt download enabled",
+      "pass": true
+    },
+    {
+      "name": "evidence shows local decision, deterministic provenance and no network attestation",
+      "pass": true
+    },
+    {
+      "name": "state history records actual denial",
+      "pass": true
+    },
+    {
+      "name": "actual downloaded receipt is sanitized and deterministic",
+      "pass": true
+    },
+    {
+      "name": "reset clears receipt and consent",
+      "pass": true
+    },
+    {
+      "name": "reset clears evidence and event history",
+      "pass": true
+    },
+    {
+      "name": "document locally redacts email and phone",
+      "pass": true
+    },
+    {
+      "name": "editing invalidates hash and approval",
+      "pass": true
+    },
+    {
+      "name": "pasted document cloud stays hard blocked",
+      "pass": true
+    },
+    {
+      "name": "no originals in storage or cookies",
+      "pass": true
+    },
+    {
+      "name": "no originals in console",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow at 1440px",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow at 900px",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow at 390px",
+      "pass": true
+    },
+    {
+      "name": "reduced motion disables button transition",
+      "pass": true
+    },
+    {
+      "name": "dark shell and light document palette",
+      "pass": true
+    },
+    {
+      "name": "keyboard focus reaches a control",
+      "pass": true
+    },
+    {
+      "name": "workbench navigation moves to its actual section",
+      "pass": true
+    }
+  ],
+  "passed": 32,
+  "failed": 0,
+  "requests": 5,
+  "nonGetRequests": 0,
+  "externalAttemptsBlocked": 0,
+  "modelRequests": 0,
+  "pageErrors": 0,
+  "storage": {
+    "databases": 0,
+    "caches": 0,
+    "serviceWorkers": 0,
+    "leaks": 0
+  },
+  "screenshotPath": "C:\\Users\\user\\AppData\\Local\\Temp\\veil-proof-browser-wzCoz7\\mobile-smoke.png",
+  "desktopScreenshotPath": "C:\\Users\\user\\AppData\\Local\\Temp\\veil-proof-browser-wzCoz7\\overview-desktop.png",
+  "note": "Local-only browser behavior. No App Check exchange, live model call, or Nano activation attempted."
+}
