@@ -1,10 +1,12 @@
-> Publication review snapshot: see [PUBLICATION-CANDIDATE.md](PUBLICATION-CANDIDATE.md). Unknown-rights assets and original Git history are excluded; the private original and accurate chronology remain preserved. Nothing is published.
+> Publication review snapshot: see [PUBLICATION-CANDIDATE.md](PUBLICATION-CANDIDATE.md). Unknown-rights assets and original Git history are excluded; the private original and accurate chronology remain preserved. Publication is authorized subject to safety gates; the public URL must be independently verified before success is claimed.
 
 # VEIL PROOF
 
 VEIL PROOF is a privacy-first hybrid AI feasibility prototype for the #BuildHybridAI 2026 hackathon. It demonstrates a deterministic local graph workflow, exact-byte human review, explicit consent, a single consent-gated Firebase AI Logic cloud call, response validation, and local rehydration.
 
-This repository is **not submission-ready**. The local deterministic G2 journey, mocked cloud pipeline, and G1 real-cloud boundary are verified. Live G2 cloud end-to-end, real Gemini Nano on-device inference, hosted App Check, a public remote, a demo video, and Devpost registration remain open or blocked. See `docs/VERIFICATION.md` and `docs/SUBMISSION-CHECKLIST.md`.
+This repository is **not submission-ready**. The local deterministic G2 journey, mocked cloud pipeline, and G1 real-cloud boundary are verified. Live G2 cloud end-to-end, real Gemini Nano on-device inference, hosted App Check, a demo video, and Devpost registration remain open or blocked. GitHub source publication is tracked separately from these product gates. See `docs/VERIFICATION.md` and `docs/SUBMISSION-CHECKLIST.md`.
+
+Rights and distribution scope: [RIGHTS-REVIEW.md](docs/RIGHTS-REVIEW.md). Project-owned contributions use Apache-2.0; retained Vite scaffold portions and dependencies keep their upstream licenses.
 
 ## Current status
 
@@ -16,7 +18,7 @@ This repository is **not submission-ready**. The local deterministic G2 journey,
 | G2 live cloud end-to-end | BLOCKED | No live G2 request has been sent. No PASS is claimed. |
 | G2a real Gemini Nano | BLOCKED | No SDK-reported `ON_DEVICE` result and no offline accuracy run on this host. The deterministic path is not Nano. |
 | Hosted judging access | BLOCKED | No hosted URL and no reCAPTCHA Enterprise App Check provider/site key. |
-| Submission pack | INCOMPLETE | License and disclosure are now present; public remote, video, Devpost text, and user eligibility/registration confirmation remain open. |
+| Submission pack | INCOMPLETE | License and disclosure are now present; source publication is tracked separately; video, final Devpost text, and user eligibility/registration confirmation remain open. |
 
 ## What the app does
 
@@ -132,7 +134,7 @@ Known-identifier scanning is not a proof of anonymity. Unknown free-text secrets
 - `docs/reports/2026-11-20-final-closeout.md` - offline T7 forensics and the isolated asset-filtered publication review candidate. Never publish the original archive unfiltered.
 - `docs/ASSET-AUDIT.md` - tracked assets, private preservation proof and conservative publication exclusions.
 - `docs/THIRD-PARTY-LICENSES.md` - dependency and asset audit, including an unresolved raster-asset provenance question.
-- `docs/PUBLICATION-PLAN.md` - proposed publication procedure; no remote or push has been performed.
+- `docs/PUBLICATION-PLAN.md` - publication procedure and the dated conditional authorization.
 - `docs/reports/2026-11-19-final-closeout.md` - prior closeout evidence.
 - `docs/reports/2026-11-19-g1-real-cloud-verification.md` - G1 real-cloud evidence.
 - `docs/reports/2026-11-19-g2-ui-integration.md` - G2 integration evidence.
@@ -144,7 +146,7 @@ Known-identifier scanning is not a proof of anonymity. Unknown free-text secrets
 - No retained current Nano proof meets G2a. Older QA notes report `on_device` observations, but their per-run artifact and offline/internal-state evidence are missing. The latest recorded ten Nano attempts failed before scoring.
 - The deterministic local path is a demo, not an on-device model.
 - No hosted judging URL or production App Check provider exists yet.
-- No public Git remote, demo video, or Devpost project has been published.
+- Source publication does not supply a demo video or Devpost project; those remain incomplete.
 - The [official rules](https://firebasehybridaihackathon.devpost.com/rules) and [overview](https://firebasehybridaihackathon.devpost.com/) were successfully checked during Codex recovery on November 20. This supersedes the earlier OpenCode 403 result; re-check before submitting.
 - Eligibility, age of majority, employer consent, platform selection, and Devpost registration require the submitter's confirmation.
 

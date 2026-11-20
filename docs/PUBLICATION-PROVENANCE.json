@@ -466,7 +466,7 @@
     "docs/PUBLICATION-PROVENANCE.json",
     "docs/PUBLICATION-PLAN.md"
   ],
-  "ownerApproval": "REQUIRED_BEFORE_PUBLICATION",
+  "ownerApproval": "AUTHORIZED_2026-11-20_CONDITIONAL_ON_ALL_GATES",
   "testedSnapshot": "8376948fa4732fb720ee9360d907e93e4b212560",
   "validation": {
     "offlineInstall": true,
@@ -474,5 +474,14 @@
     "failures": 0,
     "productionBuild": "PASS",
     "runtimeMatchesSource": true
+  },
+  "authorizedDestination": "https://github.com/malakbassaam-hub/veil-proof",
+  "safePublicationFollowup": {
+    "startingCandidate": "970cbc71b76d436d16830f81ba46c33fc7d46b0e",
+    "changes": [
+      "Explicit MIT scaffold attribution and NOTICE",
+      "Rights review and conditional owner authorization documentation"
+    ],
+    "runtimeBehaviorChanged": false
   }
 }

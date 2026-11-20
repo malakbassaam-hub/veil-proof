@@ -52,7 +52,7 @@ The G1 real-cloud verification and G2a local-benchmark attempts were performed d
 
 ## License
 
-Unless a file states otherwise, the VEIL PROOF source in this repository is licensed under the Apache License, Version 2.0. See `LICENSE`.
+Project-owned VEIL PROOF contributions are licensed under the Apache License, Version 2.0. See `LICENSE`. The retained Vite scaffold, including `src/counter.js`, remains under its upstream MIT terms; copyright and complete permission text are retained in `THIRD-PARTY-NOTICES.txt`. Dependency licenses are not replaced by the project license.
 
 ## What this disclosure does not claim
 

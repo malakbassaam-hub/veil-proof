@@ -1,0 +1,9 @@
+VEIL PROOF
+Project-owned contributions: Apache License, Version 2.0 (see LICENSE).
+
+This project includes Vite create-vite vanilla scaffold portions under MIT:
+Copyright (c) 2019-present, VoidZero Inc. and Vite contributors.
+The retained counter helper is identified in src/counter.js.
+Full upstream license texts, attribution, and dependency notices are retained
+in docs/THIRD-PARTY-NOTICES.txt and docs/THIRD-PARTY-LICENSES.md.
+The project license does not supersede third-party licenses.
