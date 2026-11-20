@@ -12,7 +12,7 @@ This disclosure is provided for the #BuildHybridAI 2026 submission. It is based 
 
 ## Pre-existing code and materials
 
-The following were created before the submission-period boundary, based on commit timestamps:
+The table distinguishes pre-existing material from early submission-period work using recorded commit timestamps. The November 14 local-inference WIP is explicitly post-opening; it is included for chronology, not classified as pre-period work:
 
 | Area | Evidence | Disclosure |
 |---|---|---|
