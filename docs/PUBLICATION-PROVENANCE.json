@@ -1,6 +1,6 @@
 {
   "schema": "veil-proof-publication-projection/v2",
-  "sourceCommit": "b5d9429875fbcdcd9e66a7d043a8a052915c53f6",
+  "sourceCommit": "45ef7e96a7895aa11bf269231ca65c23d21c4a42",
   "basePublicCommit": "8566a84fe5f47f5bb918b5e5a4284587bc3c04e1",
   "strategy": "FILTERED_TREE_OVERLAY_ON_EXISTING_PUBLIC_HISTORY",
   "privateHistoryImported": false,
@@ -1258,7 +1258,7 @@
     },
     {
       "path": "scripts/browser-smoke.mjs",
-      "sourceSha256": "2d9c4777cf650e4a391f79b49b92920ccf3d8ac083283835d8a35a3285168bb3"
+      "sourceSha256": "795edf3a352dba3fb434d8a3c8886108907d45f97b05df0e9e3f2e2645ae1b68"
     },
     {
       "path": "scripts/build-product-proof.mjs",

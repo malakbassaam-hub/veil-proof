@@ -137,7 +137,9 @@ try {
   await evaluate('document.querySelector("[data-tab=overview]").click(); document.activeElement?.blur(); scrollTo({top:0,behavior:"instant"})')
   await check('overview returns with the benchmark still closed', 'document.querySelector("[data-panel=overview]").hidden===false && !document.querySelector("#local-benchmark-tools").open')
   await evaluate('document.documentElement.style.scrollBehavior="auto"; scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0')
-  await delay(150)
+  // Screenshot setup: wait for a stable viewport after native keyboard scrolling.
+  // Keep the actual top-of-page assertion; a fixed 150-ms sleep raced Chrome.
+  await evaluate('(async()=>{let stable=0;const deadline=performance.now()+2000;while(performance.now()<deadline){scrollTo({top:0,behavior:"instant"});await new Promise(requestAnimationFrame);stable=scrollY===0?stable+1:0;if(stable>=10)return}throw Error("Screenshot viewport did not settle")})()')
   await check('overview screenshot starts at the true page top', 'scrollY === 0')
   const desktopShot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
   const desktopScreenshotPath = join(profile, 'overview-desktop.png')
