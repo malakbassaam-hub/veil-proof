@@ -11,6 +11,8 @@ export const G2JourneyState = Object.freeze({
   CLOUD_RESPONSE_INVALID: 'CLOUD_RESPONSE_INVALID',
   BLOCKED_BY_GUARD: 'BLOCKED_BY_GUARD',
   LOCAL_UNAVAILABLE: 'LOCAL_UNAVAILABLE',
+  LOCAL_AI_RUNNING: 'LOCAL_AI_RUNNING',
+  LOCAL_AI_DONE: 'LOCAL_AI_DONE',
 })
 
 const TRANSITIONS = new Map([
@@ -37,6 +39,7 @@ const TRANSITIONS = new Map([
       G2JourneyState.CONSENT_DENIED,
       G2JourneyState.SENDING,
       G2JourneyState.BLOCKED_BY_GUARD,
+      G2JourneyState.LOCAL_AI_RUNNING,
     ]),
   ],
   [
@@ -53,6 +56,8 @@ const TRANSITIONS = new Map([
   ],
   [G2JourneyState.CLOUD_DONE, new Set([G2JourneyState.IDLE, G2JourneyState.CLOUD_RESPONSE_INVALID])],
   [G2JourneyState.CLOUD_RESPONSE_INVALID, new Set([G2JourneyState.IDLE])],
+  [G2JourneyState.LOCAL_AI_RUNNING, new Set([G2JourneyState.LOCAL_AI_DONE, G2JourneyState.REVIEW, G2JourneyState.BLOCKED_BY_GUARD])],
+  [G2JourneyState.LOCAL_AI_DONE, new Set([G2JourneyState.IDLE])],
   [G2JourneyState.CLOUD_ERROR, new Set([G2JourneyState.REVIEW, G2JourneyState.IDLE])],
   [
     G2JourneyState.BLOCKED_BY_GUARD,

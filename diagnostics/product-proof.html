@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/veil-proof.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080E1C" />
+    <meta name="description" content="A minimal feasibility test for local Chrome AI, Firebase AI Logic, and privacy redaction." />
+    <title>VEIL PROOF — Feasibility Test</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <aside aria-labelledby="local-benchmark-title" style="margin: 1rem auto; max-width: 70rem; padding: 1rem;">
+      <h2 id="local-benchmark-title">Temporary Local Benchmark</h2>
+      <button id="local-benchmark-run-one" type="button">Run 1 Local Benchmark Attempt</button>
+      <button id="local-benchmark-run" type="button">Run 10 Local Benchmark Attempts</button>
+      <button id="local-benchmark-export" type="button" disabled>Download Sanitized Results</button>
+      <p id="local-benchmark-status" role="status" aria-live="polite">Ready. The benchmark runs only when you click the button.</p>
+      <pre id="local-benchmark-single-result" aria-live="polite"></pre>
+    </aside>
+    <script type="module" src="/src/main.js"></script>
+    <script type="module">
+      const button = document.querySelector('#local-benchmark-run')
+      const singleRunButton = document.querySelector('#local-benchmark-run-one')
+      const exportButton = document.querySelector('#local-benchmark-export')
+      const status = document.querySelector('#local-benchmark-status')
+      const singleResult = document.querySelector('#local-benchmark-single-result')
+      let completedReport = null
+
+      async function runBenchmark(singleRun) {
+        button.disabled = true
+        singleRunButton.disabled = true
+        exportButton.disabled = true
+        completedReport = null
+        singleResult.textContent = ''
+        status.textContent = singleRun
+          ? 'Running 1 local benchmark attempt. No result is confirmed until the attempt finishes.'
+          : 'Running 10 sequential attempts. No results are confirmed until the benchmark finishes.'
+
+        try {
+          const {
+            getSingleRunSummary,
+            isOnDeviceInferenceSource,
+            runLocalBenchmark,
+            runSingleLocalBenchmark,
+          } = await import('/scripts/local-benchmark.js')
+          const report = await (singleRun ? runSingleLocalBenchmark() : runLocalBenchmark())
+          completedReport = report
+          exportButton.disabled = false
+          if (singleRun) {
+            const result = getSingleRunSummary(report)
+            singleResult.textContent = [
+              `Inference source: ${result.source}`,
+              `Entity accuracy: ${result.entityAccuracy}`,
+              `Relationship accuracy: ${result.relationshipAccuracy}`,
+              `Validation failures: ${result.validationFailures}`,
+              `Sanitized diagnostic codes: ${result.diagnosticCodes.join(', ') || 'none'}`,
+            ].join('\n')
+            status.textContent = 'Single-run benchmark attempt finished.'
+            return
+          }
+          const completedRuns = report.runs.length
+          const onDeviceRuns = report.runs.filter((run) =>
+            isOnDeviceInferenceSource(run.inferenceSource),
+          ).length
+          const errors = report.runs.filter((run) => run.error).length
+          const stability = report.overallStability.agreement === null
+            ? 'unavailable'
+            : `${(report.overallStability.agreement * 100).toFixed(1)}% agreement (${report.overallStability.identicalRuns}/${report.overallStability.totalRuns} scored runs)`
+
+          status.textContent =
+            `Finished: ${completedRuns}/${report.requestedRuns} runs completed; ` +
+            `${onDeviceRuns} ON_DEVICE confirmations; ${errors} errors; ` +
+            `stability: ${stability}.`
+        } catch (error) {
+          status.textContent =
+            `Benchmark did not complete: ${error instanceof Error ? error.message : String(error)}`
+        } finally {
+          button.disabled = false
+          singleRunButton.disabled = false
+        }
+      }
+
+      button.addEventListener('click', () => runBenchmark(false))
+      singleRunButton.addEventListener('click', () => runBenchmark(true))
+
+      exportButton.addEventListener('click', async () => {
+        if (!completedReport) return
+        exportButton.disabled = true
+        try {
+          const { downloadSanitizedBenchmarkReport } =
+            await import('/scripts/local-benchmark.js')
+          downloadSanitizedBenchmarkReport(completedReport)
+          status.textContent = 'Sanitized benchmark results downloaded.'
+        } catch (error) {
+          status.textContent =
+            `Export failed: ${error instanceof Error ? error.message : String(error)}`
+        } finally {
+          exportButton.disabled = false
+        }
+      })
+    </script>
+  <script type="module" src="./product-proof.js"></script></body>
+</html>

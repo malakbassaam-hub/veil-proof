@@ -4,6 +4,12 @@ import { computePayloadHash } from './privacy-guard.js'
 import { prepareEvidenceBackedGraph } from './graph-preparation.js'
 import { G2JourneyState, G2StateMachine } from './g2-state-machine.js'
 import { localizeG2CloudAnswer, validateG2CloudAnswer } from './g2-cloud.js'
+import { sanitizeDeviceObservation, DeviceState } from './on-device-workflow.js'
+import {
+  LOCAL_ANALYSIS_FALLBACK_REASONS,
+  LocalAnalysisEngine,
+  selectDeterministicEdge,
+} from './local-analysis.js'
 import {
   EvidenceProvenance,
   resolveCloudProvenance,
@@ -57,7 +63,10 @@ export class G2Journey {
   #vault = null
   #sensitiveItems = []
   #receipt = null
+  #privacyGuard = null
   #localProvenance = EvidenceProvenance.UNVERIFIED
+  #onDevice = null
+  #onDeviceAttempted = false
 
   constructor({ router = new ConsentRouter(), boundary = null } = {}) {
     this.#router = router
@@ -80,8 +89,127 @@ export class G2Journey {
     return this.#localProvenance
   }
 
+  get privacyGuard() {
+    return this.#privacyGuard
+  }
+
   get receipt() {
     return this.#receipt ? Object.freeze({ ...this.#receipt }) : null
+  }
+
+  get onDeviceObservation() { return this.#onDevice }
+
+  beginOnDevice() {
+    if (this.state !== G2JourneyState.REVIEW || this.#onDeviceAttempted || this.#boundary.getAuditLog().length) {
+      throw new G2JourneyError('LOCAL_ATTEMPT_NOT_ALLOWED', 'One explicitly chosen local attempt is allowed per fresh review before any cloud attempt.')
+    }
+    this.#onDeviceAttempted = true
+    this.#machine.transitionTo(G2JourneyState.LOCAL_AI_RUNNING, 'User selected on-device reasoning; cloud remains unauthorized')
+    return this.review
+  }
+
+  completeOnDevice({ result, observation }) {
+    if (this.state !== G2JourneyState.LOCAL_AI_RUNNING) throw new G2JourneyError('INVALID_JOURNEY_STATE', 'No local inference is in progress.')
+    this.#onDevice = sanitizeDeviceObservation({ ...observation, inferenceSource: result?.response?.inferenceSource,
+      state: DeviceState.BLOCKED, responseValidation: 'INVALID' })
+    if (result?.response?.inferenceSource !== 'on_device') throw new G2JourneyError('ON_DEVICE_SOURCE_UNCONFIRMED', 'The SDK did not attribute this result to on-device inference.')
+    if (observation?.reviewedPayloadHash !== this.#payloadHash || observation?.initialized !== true || observation?.generationAttempts !== 1) {
+      throw new G2JourneyError('LOCAL_REVIEW_HASH_MISMATCH', 'The local result is not bound to this reviewed graph.')
+    }
+    let answer
+    try {
+      const text = result.response.text()
+      if (typeof text !== 'string' || text.length > 4096) throw Error()
+      answer = validateG2CloudAnswer(JSON.parse(text), this.#safeGraph, { sensitiveItems: this.#sensitiveItems })
+    } catch { throw new G2JourneyError('ON_DEVICE_RESPONSE_INVALID', 'The local answer did not validate against the reviewed graph.') }
+    this.#onDevice = sanitizeDeviceObservation({ ...observation, inferenceSource: 'on_device',
+      state: DeviceState.VERIFIED_ON_DEVICE, responseValidation: 'VALIDATED' })
+    const graph = this.rehydrate()
+    this.#router.transitionTo(RoutingState.CONSENT_DENIED, 'On-device result selected; no cloud authorization granted')
+    this.#receipt = { route: 'ON_DEVICE', cloudPayloadSent: false, delivery: 'NOT_ATTEMPTED', egressAttempts: 0,
+      payloadHash: this.#payloadHash, provenance: this.#onDevice.provenance,
+      localProvenance: this.#localProvenance, cloudProvenance: null, onDevice: this.#onDevice,
+      analysisEngine: this.#onDevice.state === DeviceState.VERIFIED_ON_DEVICE ? LocalAnalysisEngine.GEMINI_NANO : null,
+      responseValidation: 'VALIDATED', graph, answer,
+      ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}),
+      localEdge: localizeG2CloudAnswer(answer, this.#safeGraph, graph) }
+    this.#machine.transitionTo(G2JourneyState.LOCAL_AI_DONE, 'SDK local response validated and rehydrated; graph extraction remains deterministic')
+    return this.receipt
+  }
+
+  failOnDevice(observation) {
+    if (this.state !== G2JourneyState.LOCAL_AI_RUNNING) throw new G2JourneyError('INVALID_JOURNEY_STATE', 'No local inference is in progress.')
+    this.#onDevice = sanitizeDeviceObservation(observation)
+    const unexpected = this.#onDevice.inferenceSource === 'in_cloud'
+    this.#machine.transitionTo(unexpected ? G2JourneyState.BLOCKED_BY_GUARD : G2JourneyState.REVIEW,
+      unexpected ? 'Unexpected SDK cloud source; no verified local result' : 'Local attempt stopped; exact review retained; no automatic retry')
+    if (unexpected) this.#receipt = { route: 'LOCAL_ATTEMPT_FAILED', cloudPayloadSent: null, delivery: 'UNEXPECTED_SDK_SOURCE',
+      egressAttempts: 0, payloadHash: this.#payloadHash, provenance: EvidenceProvenance.BLOCKED,
+      localProvenance: this.#localProvenance, cloudProvenance: EvidenceProvenance.UNVERIFIED, onDevice: this.#onDevice,
+      ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}) }
+  }
+
+  completeDeterministicFallback({ observation, reason } = {}) {
+    if (this.state !== G2JourneyState.LOCAL_AI_RUNNING) {
+      throw new G2JourneyError('INVALID_JOURNEY_STATE', 'No local inference is in progress.')
+    }
+    const failed = sanitizeDeviceObservation({ ...observation, failureCode: observation?.failureCode ?? reason })
+    this.#onDevice = failed
+    if (failed.inferenceSource === 'in_cloud') {
+      this.#receipt = { route: 'LOCAL_ATTEMPT_FAILED', cloudPayloadSent: null, delivery: 'UNEXPECTED_SDK_SOURCE',
+        egressAttempts: 0, payloadHash: this.#payloadHash, provenance: EvidenceProvenance.BLOCKED,
+        localProvenance: this.#localProvenance, cloudProvenance: EvidenceProvenance.UNVERIFIED, onDevice: failed,
+        ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}) }
+      this.#machine.transitionTo(G2JourneyState.BLOCKED_BY_GUARD, 'Unexpected SDK cloud source; deterministic fallback refused')
+      throw new G2JourneyError('UNEXPECTED_SDK_SOURCE', 'The SDK reported an unexpected cloud source; no local fallback was taken.')
+    }
+    if (!LOCAL_ANALYSIS_FALLBACK_REASONS.has(reason)) {
+      this.#machine.transitionTo(G2JourneyState.REVIEW, 'Deterministic fallback was not permitted for this local failure')
+      throw new G2JourneyError('LOCAL_FALLBACK_NOT_ALLOWED', 'This local failure is not eligible for deterministic fallback.')
+    }
+    if (failed.reviewedPayloadHash !== this.#payloadHash || failed.failureCode !== reason) {
+      this.#machine.transitionTo(G2JourneyState.REVIEW, 'Fallback evidence does not match the reviewed local attempt')
+      throw new G2JourneyError('LOCAL_REVIEW_HASH_MISMATCH', 'Fallback evidence must match the reviewed payload and failure.')
+    }
+    if (this.#localProvenance !== EvidenceProvenance.DETERMINISTIC_LOCAL) {
+      this.#machine.transitionTo(G2JourneyState.REVIEW, 'Deterministic fallback requires verified deterministic extraction')
+      throw new G2JourneyError('LOCAL_FALLBACK_UNAVAILABLE', 'The reviewed graph is not attributed to the deterministic local engine.')
+    }
+
+    let answer, graph, localEdge
+    try {
+      answer = validateG2CloudAnswer(selectDeterministicEdge(this.#safeGraph), this.#safeGraph, {
+        sensitiveItems: this.#sensitiveItems,
+      })
+      graph = this.rehydrate()
+      localEdge = localizeG2CloudAnswer(answer, this.#safeGraph, graph)
+    } catch {
+      this.#machine.transitionTo(G2JourneyState.REVIEW, 'Deterministic fallback could not produce a reviewed edge')
+      throw new G2JourneyError('LOCAL_FALLBACK_UNAVAILABLE', 'The deterministic local engine could not produce a reviewed result.')
+    }
+
+    this.#router.transitionTo(RoutingState.CONSENT_DENIED, 'Deterministic local fallback selected; no cloud authorization granted')
+    this.#receipt = {
+      route: 'LOCAL_ONLY',
+      cloudPayloadSent: false,
+      delivery: 'NOT_ATTEMPTED',
+      egressAttempts: 0,
+      payloadHash: this.#payloadHash,
+      provenance: EvidenceProvenance.DETERMINISTIC_LOCAL,
+      localProvenance: this.#localProvenance,
+      cloudProvenance: null,
+      responseValidation: 'NOT_CHECKED',
+      graph,
+      answer,
+      localEdge,
+      analysisEngine: LocalAnalysisEngine.DETERMINISTIC_LOCAL,
+      fallback: { used: true, from: LocalAnalysisEngine.GEMINI_NANO,
+        to: LocalAnalysisEngine.DETERMINISTIC_LOCAL, reason },
+      onDevice: failed,
+      ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}),
+    }
+    this.#machine.transitionTo(G2JourneyState.LOCAL_AI_DONE, 'Deterministic local fallback produced a reviewed edge; no cloud sender was called')
+    return this.receipt
   }
 
   get review() {
@@ -169,6 +297,7 @@ export class G2Journey {
       this.#outgoingPayload = prepared.outgoingPayload
       this.#payloadHash = payloadHash
       this.#vault = prepared.vault
+      this.#privacyGuard = prepared.privacyGuard ?? null
       // Derive the known labels ourselves, even if the caller omitted a list.
       this.#sensitiveItems = [...new Set([...sensitiveItems, ...Object.values(prepared.localMapping)])]
       this.#machine.transitionTo(G2JourneyState.REVIEW, 'Safe payload ready for explicit consent')
@@ -206,6 +335,8 @@ export class G2Journey {
       localProvenance: this.#localProvenance,
       cloudProvenance: egressAttempts ? EvidenceProvenance.BLOCKED : null,
       graph: localGraph,
+      ...(this.#onDevice ? { onDevice: this.#onDevice } : {}),
+      ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}),
       ...(egressAttempts ? { auditEntry: audits.at(-1) } : {}),
     }
     return this.receipt
@@ -315,6 +446,8 @@ export class G2Journey {
         responseValidation: 'NOT_CHECKED',
         egressAttempts: auditEntry.metadata.totalAttempts,
         delivery: 'SENDER_RETURNED',
+        ...(this.#onDevice ? { onDevice: this.#onDevice } : {}),
+        ...(this.#privacyGuard ? { privacyGuard: this.#privacyGuard } : {}),
       }
       this.#machine.transitionTo(G2JourneyState.CLOUD_DONE, 'Cloud transmission completed')
       return this.receipt

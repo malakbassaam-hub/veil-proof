@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-21T11:48:02.020Z",
+  "pass": true,
+  "frames": [
+    {
+      "width": 1440,
+      "height": 810,
+      "currentTime": 0.6135,
+      "duration": null,
+      "readyState": 4,
+      "file": "demo/assets/video-check-early.png",
+      "sha256": "a4fd4fed1086d57dc38da003945949b0ff0febbeb02821fec55b75488e3ef77d"
+    },
+    {
+      "width": 1440,
+      "height": 810,
+      "currentTime": 9.2149,
+      "duration": null,
+      "readyState": 4,
+      "file": "demo/assets/video-check-later.png",
+      "sha256": "2017dee61bb981c08c2c8f720268995ac96a322021213687e80e37aecbea2c4c"
+    }
+  ],
+  "externalAttempts": [],
+  "notes": "Decoded actual WebM playback in Chrome. Distinct early/later moving frames, not a screenshot slideshow. Silent raw B-roll only."
+}

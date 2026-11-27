@@ -1,3 +1,4 @@
+import { nanoTextOptions, requireReadyNano, stopNanoBatch } from '../src/nano-readiness.js'
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import {
   getAI,
@@ -417,7 +418,7 @@ async function runBenchmark(runCount) {
   if (typeof languageModel?.availability !== 'function') {
     throw new Error('Chrome does not expose the on-device Prompt API required for Gemini Nano.')
   }
-  const availability = await languageModel.availability()
+  const availability = await requireReadyNano(languageModel)
   if (availability === 'unavailable') {
     throw new Error('Chrome reports that the on-device Gemini Nano model is unavailable.')
   }
@@ -427,6 +428,7 @@ async function runBenchmark(runCount) {
   const model = getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_ON_DEVICE,
     onDeviceParams: {
+      createOptions: nanoTextOptions(),
       promptOptions: { responseConstraint: RESPONSE_SCHEMA },
     },
   })
@@ -443,6 +445,7 @@ async function runBenchmark(runCount) {
     const startedAt = performance.now()
 
     try {
+      await requireReadyNano(languageModel)
       const result = await model.generateContent(prompt)
       run.latencyMs = Math.round(performance.now() - startedAt)
       run.inferenceSource = result.response.inferenceSource ?? null
@@ -474,6 +477,10 @@ async function runBenchmark(runCount) {
       }
       run.diagnostic = createSafeFailureDiagnostic(error)
       run.error = run.diagnostic.message
+      if (stopNanoBatch(error)) {
+        runs.push(run)
+        break // Preserve the one actual failed attempt; do not execute remaining repetitions.
+      }
     }
 
     runs.push(run)

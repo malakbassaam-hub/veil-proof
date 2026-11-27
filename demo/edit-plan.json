@@ -1,0 +1,161 @@
+{
+  "durationSeconds": 175,
+  "language": "en",
+  "aspectRatio": "16:9",
+  "sections": [
+    {
+      "start": 0,
+      "end": 15,
+      "name": "The boundary",
+      "text": "Every document holds more than the question you want to ask. People. Relationships. Context. VEIL PROOF gives you a deliberate boundary between local analysis and a cloud request."
+    },
+    {
+      "start": 15,
+      "end": 45,
+      "name": "A real local workspace",
+      "text": "Start with a synthetic case. This workbench analyzes it locally using a clearly labeled deterministic engine. Original labels remain in this page, alongside a private rehydration map. What emerges is a graph of relationships grounded in the source. Nothing in this local step authorizes a cloud request. Gemini Nano is an independent integration, never a new name for this deterministic graph."
+    },
+    {
+      "start": 45,
+      "end": 90,
+      "name": "Trace and compare",
+      "text": "Select a node to trace its actual connections. Direction matters. So does the source behind each relationship. Use the keyboard, zoom in, or open the same relationships as a table. Original labels can be displayed through local rehydration. That changes the view, not the outgoing payload. Now compare the source with the sanitized graph. These are the exact text bytes you are being asked to review."
+    },
+    {
+      "start": 90,
+      "end": 135,
+      "name": "The consent moment",
+      "text": "Approval is bound to the SHA-256 hash of those bytes. Change the payload and that approval becomes invalid. The configured cloud route uses Firebase AI Logic and also requires App Check. The SDK adds the disclosed system instruction and response schema. In this recording, live G2 cloud verification is still pending. We choose Keep local only. No sender is called. A failed sender would report unknown delivery, and another attempt would require fresh review and explicit approval."
+    },
+    {
+      "start": 135,
+      "end": 165,
+      "name": "Evidence with limits",
+      "text": "The receipt records what happened: local route, zero sender attempts, and the reviewed hash. It distinguishes locally observed facts from SDK source fields and unverified claims. Separate diagnostics produced two genuine SDK on_device responses. Full offline proof and exact Nano 4 attribution remain open. These known-identifier checks do not promise anonymity. You can inspect the source and reproduce the boundaries yourself."
+    },
+    {
+      "start": 165,
+      "end": 175,
+      "name": "The signature",
+      "text": "Your context. Your consent. VEIL PROOF. Privacy you can prove."
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "action": "Hero headline and original boundary motif",
+      "camera": "Hold full frame for 2s, then 100 to 104 percent push",
+      "truthfulness": "Show actual idle status; architecture motif is illustrative"
+    },
+    {
+      "start": 6,
+      "end": 15,
+      "action": "Document motif detail then Open Workbench",
+      "camera": "Two clean 150ms cuts; preserve the boundary caption",
+      "truthfulness": "No request particles crossing a locked boundary"
+    },
+    {
+      "start": 15,
+      "end": 24,
+      "action": "Actual workbench and synthetic case",
+      "camera": "Click Open Workbench; open Read the approved synthetic case",
+      "truthfulness": "Caption: SYNTHETIC CASE / LOCAL DETERMINISTIC ENGINE"
+    },
+    {
+      "start": 24,
+      "end": 35,
+      "action": "Local analysis and real graph entrance",
+      "camera": "Click Analyze synthetic case; hold until REVIEW",
+      "truthfulness": "No cloud/Nano success label"
+    },
+    {
+      "start": 35,
+      "end": 45,
+      "action": "Seven actual nodes and eight grounded edges",
+      "camera": "Pan across the real graph; do not add relationships",
+      "truthfulness": "Keep direction arrows visible"
+    },
+    {
+      "start": 45,
+      "end": 57,
+      "action": "Connected-node selection",
+      "camera": "Tab to first node, Enter; Right Arrow to next real node",
+      "truthfulness": "Show only the actual selected relationships"
+    },
+    {
+      "start": 57,
+      "end": 69,
+      "action": "Local original-label toggle",
+      "camera": "Click Show original labels locally; hold selection",
+      "truthfulness": "Caption: LOCAL REHYDRATION / PAYLOAD UNCHANGED"
+    },
+    {
+      "start": 69,
+      "end": 80,
+      "action": "Zoom/pan and table alternative",
+      "camera": "Use + once; Fit; open accessible table",
+      "truthfulness": "Keep labels readable; no speed ramp during reading"
+    },
+    {
+      "start": 80,
+      "end": 90,
+      "action": "Synchronized original/sanitized comparison",
+      "camera": "Scroll sanitized pane slowly; show source alongside",
+      "truthfulness": "Use desktop-comparison.png as an honest hold if needed"
+    },
+    {
+      "start": 90,
+      "end": 104,
+      "action": "Exact bytes and full SHA-256",
+      "camera": "Scroll to consent panel; Copy hash optional",
+      "truthfulness": "Do not replace hash with decorative or fabricated digits"
+    },
+    {
+      "start": 104,
+      "end": 117,
+      "action": "Consent and App Check gate",
+      "camera": "Check approval once; show send stays disabled without App Check",
+      "truthfulness": "Caption: LIVE G2 NOT VERIFIED / NO REQUEST SENT"
+    },
+    {
+      "start": 117,
+      "end": 135,
+      "action": "Actual local-only choice",
+      "camera": "Click Keep local only, hold status, then open Evidence",
+      "truthfulness": "Do not insert a fake cloud response"
+    },
+    {
+      "start": 135,
+      "end": 147,
+      "action": "Receipt/provenance fields",
+      "camera": "Frame route, zero attempts, reviewed SHA-256 and source tags",
+      "truthfulness": "Preserve LOCALLY OBSERVED / no network attestation"
+    },
+    {
+      "start": 147,
+      "end": 157,
+      "action": "Retained isolated Nano diagnostic evidence",
+      "camera": "Show exact saved on_device outputs for counts 6 and 9",
+      "truthfulness": "Caption: SEPARATE DIAGNOSTIC / FULL OFFLINE PROOF PENDING"
+    },
+    {
+      "start": 157,
+      "end": 165,
+      "action": "Independent verification guidance",
+      "camera": "Open Verify; hold limitations and source link",
+      "truthfulness": "No T7 or hosted App Check PASS claim"
+    },
+    {
+      "start": 165,
+      "end": 175,
+      "action": "Original VP mark and closing line",
+      "camera": "Return hero or original brand title; 250ms fade to navy",
+      "truthfulness": "Privacy you can prove. / no new claims"
+    }
+  ],
+  "voiceoverWords": 303,
+  "liveCloudVariantAllowed": false,
+  "nanoFullOfflineProven": false,
+  "finishedVideo": false
+}

@@ -20,3 +20,11 @@ The five unverified originals remain byte-identical to `C:\Users\user\AppData\Lo
 The publication export copies only committed, allowed files into a new directory and uses git init, never clone/filter-repo/rebase. It has no source ancestry, old refs, remotes, reflogs or imported object database. It retains accurate pre-existing-code disclosure and the original source commit in a provenance manifest; a new root commit does not claim new authorship. The original complete history remains private and preserved. Unknown future artwork fails the allowlist.
 
 The original repository and original dist remain unsuitable for unfiltered publication. The isolated filtered candidate can be locally verified for owner review; publication still requires approval of project rights, the disclosed snapshot approach, destination account/name/visibility and push. Choosing the original full history instead requires resolving excluded-asset rights first.
+
+## November 21 isolated assets
+
+The new hero document/boundary motif is original inline SVG/CSS, not a stock image or copied mark. All PNGs under docs/screenshots/2026-11-21 and the demo/assets UI recordings/decoded frames were captured from this application using synthetic fixtures only. They are original project documentation/footage under the project license. System fonts are rendered, not redistributed as font files. No music, external photo/logo or model weights are bundled. Existing source/dependency notices remain intact; no new package is added. None of these isolated changes is authorized for publication yet.
+
+## Living Network V2 - November 21
+
+The network's person/organization icons, node halos, camera/routing code and typography are original project SVG/CSS/JavaScript, covered by the existing project license. No asset, font file, package or license dependency was added. New living-v2 screenshot folders and living-network-v2 WebM/decoded PNGs are real captures of this project's synthetic interface. Preserved earlier takes are labeled by folder, not represented as newer runtime proof. No music, external logo/photo, private plan or model weights are bundled.

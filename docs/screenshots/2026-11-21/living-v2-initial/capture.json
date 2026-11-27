@@ -1,0 +1,233 @@
+{
+  "date": "2026-11-21T12:41:16.905Z",
+  "label": "living-v2-initial",
+  "browser": "Chrome/157.0.8103.79",
+  "shots": [
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\desktop-hero.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#overview",
+      "sha256": "0bdaf1042bcd09e73d171a7b76c13058f0ddcfe858e54556452152f719e89b25"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\tablet-hero.png",
+      "width": 900,
+      "height": 1100,
+      "section": "#overview",
+      "sha256": "7b2fee74b4527f685214cf783fc5e65123a07f15139aa4bb839ab9e2cd39263d"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\mobile-hero.png",
+      "width": 390,
+      "height": 1000,
+      "section": "#overview",
+      "sha256": "a899460d98b4a2d96aa993764ed358639a69427ef7d327a8e92d0fbc164a4094"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\desktop-workbench.png",
+      "width": 1440,
+      "height": 1100,
+      "section": "#workbench",
+      "sha256": "bdcee380f471f3c037b7e778cb9d6b96fe840cf0606c23dc5e4cfd3adb2f2a10"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\mobile-workbench.png",
+      "width": 390,
+      "height": 1000,
+      "section": "#workbench",
+      "sha256": "33bd60a4176c20d2bf91b7e3cdbff42afa8541140b1529e6427f430d0998173f"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\desktop-graph.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#journey-visual-graph",
+      "sha256": "0c5c80c0f0e5c4dff300939227f4ad355cb09337773e67c4560191ab4aa63208"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\selected-graph.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#journey-visual-graph",
+      "sha256": "1bba1a7267ee375561e2cfd4d28be55dd261cb772bf677cc73f28ec4c843299b"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\desktop-comparison.png",
+      "width": 1440,
+      "height": 1000,
+      "section": ".journey-comparison",
+      "sha256": "8be920819f029e994d2c7bf898ca6bb63be255bb4015694f33a03396b4cacea1"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\mobile-comparison.png",
+      "width": 390,
+      "height": 1000,
+      "section": ".journey-comparison",
+      "sha256": "046f29789019b54a8fa426b7d2a615a3f96eb96c0ee12a2e04297e793aed8197"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\mobile-consent.png",
+      "width": 390,
+      "height": 1000,
+      "section": ".consent-lock",
+      "sha256": "b5ed1d93964c5980cd1a81a67919c364dc7c91bd81e29cd5c016e05860f143e5"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\living-v2-initial\\desktop-evidence.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#evidence",
+      "sha256": "da864312a4eef6f4d1b226ac504e5e416106468bd10b5d9f2e8c2c95d128c4a0"
+    }
+  ],
+  "pageErrors": [],
+  "externalAttempts": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/@vite/client"
+    },
+    {
+      "method": "GET",
+      "path": "/src/main.js"
+    },
+    {
+      "method": "GET",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "path": "/src/nano-readiness.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "/src/competition.css"
+    },
+    {
+      "method": "GET",
+      "path": "/src/living-network.css"
+    },
+    {
+      "method": "GET",
+      "path": "/src/competition-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_app-check.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_ai.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-benchmark.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/cloud-graph.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/privacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/local-inference.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/firebase-ai.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/consent-router.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/cloud-boundary.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/deterministic-extractor.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/document-review.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-journey.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-state-machine.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-cloud.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/audit-sanitizer.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-view.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/workspace-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/evidence.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/vite/dist/client/env.mjs"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/index.esm-C0pJNAVj.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-preparation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/privacy-guard.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-geometry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-schema.js"
+    },
+    {
+      "method": "GET",
+      "path": "/veil-proof.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/veil-proof.svg"
+    }
+  ],
+  "modelRequests": 0
+}

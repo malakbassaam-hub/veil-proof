@@ -1,0 +1,391 @@
+.print-report {
+  display: none;
+}
+
+.print-note {
+  margin: 8px 0 16px;
+  color: #9fb2d1;
+  font: 10px/1.6 var(--mono);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 13mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  body > *:not(#print-report) {
+    display: none !important;
+  }
+
+  #print-report {
+    display: block !important;
+    color: #111827;
+    background: #fff;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 9pt;
+    line-height: 1.34;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-document {
+    max-width: 180mm;
+    margin: 0 auto;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #111827;
+    padding-bottom: 5mm;
+    margin-bottom: 4mm;
+  }
+
+  .print-kicker {
+    margin: 0 0 3mm;
+    color: #4b5563;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .print-title {
+    margin: 0 0 3mm;
+    color: #111827 !important;
+    background: none !important;
+    font-size: 22pt;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    -webkit-text-fill-color: #111827 !important;
+  }
+
+  .print-subtitle {
+    margin: 0 0 4mm;
+    color: #374151;
+    font-size: 10pt;
+  }
+
+  .print-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2mm 7mm;
+    color: #4b5563;
+    font-size: 8pt;
+  }
+
+  .print-decision {
+    display: grid;
+    gap: 2mm;
+    border: 1px solid #111827;
+    border-left: 4px solid #111827;
+    padding: 3.5mm;
+    margin-bottom: 4mm;
+    break-inside: avoid;
+  }
+
+  .print-decision strong {
+    font-size: 13pt;
+    line-height: 1.2;
+  }
+
+  .print-decision span {
+    color: #374151;
+    font-size: 9pt;
+  }
+
+  .print-summary {
+    break-inside: avoid;
+  }
+
+  .print-lede {
+    margin: 0 0 3mm;
+    color: #1f2937;
+    font-size: 9.4pt;
+    line-height: 1.38;
+  }
+
+  .print-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2.5mm;
+  }
+
+  .print-metric {
+    display: grid;
+    gap: 1.5mm;
+    min-height: 14mm;
+    padding: 2.2mm;
+    border: 1px solid #d1d5db;
+    border-top: 2px solid #111827;
+    background: #f9fafb;
+  }
+
+  .print-metric-label {
+    color: #4b5563;
+    font-size: 6.4pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .print-metric strong {
+    color: #111827;
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+
+  .print-case-graph {
+    display: grid;
+    gap: 2.5mm;
+  }
+
+  .print-graph-block {
+    display: grid;
+    gap: 3mm;
+  }
+
+  .print-graph-svg {
+    display: block;
+    width: 100%;
+    max-width: 160mm;
+    height: auto;
+    break-inside: avoid;
+    margin: 0 auto;
+    border: 1px solid #d1d5db;
+    background: #fbfcff;
+  }
+
+  .print-graph-node-label {
+    fill: #111827;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .print-graph-node-type {
+    fill: #4b5563;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .print-graph-edge-label {
+    fill: #374151;
+    stroke: #fbfcff;
+    stroke-width: 2.4px;
+    paint-order: stroke;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 6.5px;
+  }
+
+  .print-graph-legend {
+    fill: #374151;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7px;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7pt;
+    break-inside: avoid;
+  }
+
+  .print-table caption {
+    padding: 0 0 2mm;
+    color: #4b5563;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 1mm 1.5mm;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-table th {
+    border-bottom: 1px solid #9ca3af;
+    color: #374151;
+    font-size: 7pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .print-table tbody tr {
+    break-inside: avoid;
+  }
+
+  .print-table td:first-child,
+  .print-table td:nth-child(3) {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7pt;
+  }
+
+  .print-stack {
+    display: grid;
+    gap: 1mm;
+  }
+
+  .print-subhead {
+    margin: 2.4mm 0 1mm;
+    padding-bottom: 0.8mm;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
+    font-size: 8.8pt;
+    break-after: avoid;
+  }
+
+  .print-subhead:first-child {
+    margin-top: 0;
+  }
+
+  .print-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 5mm;
+  }
+
+  .print-column {
+    min-width: 0;
+  }
+
+  .print-two-col .print-classes li {
+    grid-template-columns: 32mm minmax(0, 1fr);
+    gap: 2mm;
+  }
+
+  .print-two-col .print-list li,
+  .print-two-col .print-classes li {
+    margin-bottom: 1.6mm;
+    font-size: 8.4pt;
+  }
+
+  .print-notice {
+    margin: 0;
+    padding: 3mm 4mm;
+    border-left: 3px solid #9ca3af;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 8.5pt;
+  }
+
+  .print-section {
+    margin: 0 0 3.6mm;
+  }
+
+  .print-section h2 {
+    margin: 0 0 2mm;
+    padding-bottom: 1mm;
+    border-bottom: 1px solid #9ca3af;
+    color: #111827 !important;
+    background: none !important;
+    font-size: 12.5pt;
+    line-height: 1.2;
+    break-after: avoid;
+    -webkit-text-fill-color: #111827 !important;
+  }
+
+  .print-facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid #d1d5db;
+  }
+
+  .print-facts-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6mm;
+  }
+
+  .print-facts-compact .print-fact {
+    grid-template-columns: 30mm minmax(0, 1fr);
+    gap: 2mm;
+  }
+
+  .print-fact {
+    display: grid;
+    grid-template-columns: minmax(34mm, 1fr) minmax(0, 2.4fr);
+    gap: 3mm;
+    padding: 1.2mm 0;
+    border-bottom: 1px solid #e5e7eb;
+    break-inside: avoid;
+  }
+
+  .print-fact dt {
+    color: #4b5563;
+    font-size: 8pt;
+  }
+
+  .print-fact dd {
+    margin: 0;
+    color: #111827;
+    font-size: 8pt;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .print-list,
+  .print-classes {
+    margin: 0;
+    padding-left: 5mm;
+  }
+
+  .print-list li,
+  .print-classes li {
+    margin: 0 0 2mm;
+    padding-left: 1mm;
+  }
+
+  .print-classes {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .print-classes li {
+    display: grid;
+    grid-template-columns: 38mm minmax(0, 1fr);
+    gap: 3mm;
+    padding-left: 0;
+    break-inside: avoid;
+  }
+
+  .print-classes strong {
+    display: block;
+    min-width: 0;
+  }
+
+  .print-footer {
+    margin-top: 5mm;
+    padding-top: 2.5mm;
+    border-top: 1px solid #9ca3af;
+    color: #4b5563;
+    font-size: 8pt;
+  }
+
+  .print-footer p {
+    margin: 0 0 2mm;
+  }
+}
+
+/* Fallback adds receipt-backed engine/failure facts. Keep the approved type sizes
+   and all six sections, with compact print-only spacing for that longer report. */
+@media print {
+  .print-fallback { line-height: 1.26; }
+  .print-fallback .print-header { padding-bottom: 3mm; margin-bottom: 3mm; }
+  .print-fallback .print-section { margin-bottom: 2.5mm; }
+  .print-fallback .print-fact { padding: 0.7mm 0; }
+  .print-fallback .print-list li,
+  .print-fallback .print-classes li { margin-bottom: 1mm; }
+  .print-fallback .print-footer { margin-top: 3mm; }
+}

@@ -2,12 +2,43 @@ import { assertPayloadClean } from './privacy-guard.js'
 
 // Firebase generateContent returns { response: EnhancedGenerateContentResponse }.
 // Preserve that shape; a second { response: result } wrapper breaks text().
-export function createG2CloudSender({ model, reviewedPayload }) {
+export const G2_MAX_OUTPUT_TOKENS = 256
+export const G2_REQUEST_TIMEOUT_MS = 60_000
+
+export function createG2CloudSender({ model, reviewedPayload, signal, timeoutMs = G2_REQUEST_TIMEOUT_MS }) {
+  if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 120_000) {
+    throw new RangeError('Cloud request timeout must be between 1 and 120000 ms.')
+  }
   return async (payload) => {
     if (payload !== reviewedPayload) {
       throw new G2CloudAnswerError('PAYLOAD_HASH_MISMATCH', 'The sender requires the exact reviewed bytes.')
     }
-    return model.generateContent(payload)
+    const stoppedError = timeout => Object.assign(new Error(timeout
+      ? 'Cloud request timeout; delivery may have occurred. No automatic retry.'
+      : 'Cloud request cancelled; delivery may have occurred. No automatic retry.'),
+    { name: timeout ? 'TimeoutError' : 'AbortError', code: timeout ? 'CLOUD_REQUEST_TIMEOUT' : 'CLOUD_CANCELLED' })
+    if (signal?.aborted) throw stoppedError(false)
+    const controller = new AbortController()
+    let rejectStop
+    const stopped = new Promise((_, reject) => { rejectStop = reject })
+    // The SDK may await an uncooperative App Check provider before reaching fetch.
+    // Observe stop immediately even if an adapter throws synchronously during cancellation.
+    stopped.catch(() => {})
+    const stop = timeout => {
+      const error = stoppedError(timeout)
+      rejectStop(error)
+      controller.abort(error)
+    }
+    const cancel = () => stop(false)
+    signal?.addEventListener('abort', cancel, { once: true })
+    const timer = setTimeout(() => stop(true), timeoutMs)
+    try {
+      const pending = model.generateContent(payload, { timeout: timeoutMs, signal: controller.signal })
+      return await Promise.race([stopped, pending])
+    } finally {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', cancel)
+    }
   }
 }
 

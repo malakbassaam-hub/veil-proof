@@ -55,6 +55,7 @@ if (ancestorCount !== 1 || git(destination, 'rev-list', '--parents', '-1', 'HEAD
 if (git(destination, 'remote').toString().trim()) throw new Error('Candidate unexpectedly has a remote')
 const blobs = git(destination, 'cat-file', '--batch-all-objects', '--batch-check=%(objectname) %(objecttype)').toString().trim().split(/\r?\n/).map((line) => line.split(' ')).filter(([, type]) => type === 'blob')
 const excludedHashes = [...UNVERIFIED_ASSETS, 'docs/VEIL-PROOF-Master-Plan.docx']
+  .filter((file) => paths.includes(file))
   .map((file) => hash(git(source, 'show', `${commit}:${file}`)))
 for (const [oid] of blobs) {
   const bytes = git(destination, 'cat-file', 'blob', oid)

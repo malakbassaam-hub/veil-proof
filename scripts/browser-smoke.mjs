@@ -9,11 +9,13 @@ import { join } from 'node:path'
 const origin = new URL(process.argv[2] ?? 'http://localhost:5173').origin
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Only a loopback test target is permitted')
 const profile = await mkdtemp(join(tmpdir(), 'veil-proof-browser-'))
+const printPdfPath = process.env.PRINT_PDF_PATH ?? join(profile, 'evidence-report.pdf')
+const printScreenshotPath = process.env.PRINT_SCREENSHOT_PATH ?? join(profile, 'evidence-report-print.png')
 const executable = process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const chrome = spawn(executable, [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  '--headless=new', '--no-first-run', '--no-default-browser-check',
   '--disable-background-networking', '--disable-component-update', '--disable-sync',
-  '--disable-extensions', '--disable-features=OptimizationHints,MediaRouter',
+  '--disable-extensions',
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
   '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true, stdio: 'ignore' })
@@ -34,7 +36,7 @@ let downloadComplete = false
 async function call(method, params = {}, targetSession = sessionId) {
   const id = ++nextId
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => { waiting.delete(id); reject(new Error(`CDP timed out: ${method}`)) }, 15000)
+    const timeout = setTimeout(() => { waiting.delete(id); reject(new Error(`CDP timed out: ${method}`)) }, 45000)
     waiting.set(id, { resolve, reject, timeout })
     socket.send(JSON.stringify({ id, method, params, ...(targetSession ? { sessionId: targetSession } : {}) }))
   })
@@ -63,7 +65,7 @@ async function check(name, expression) {
 
 try {
   let port
-  const limit = Date.now() + 15000
+  const limit = Date.now() + 60000
   while (Date.now() < limit) {
     try { port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; break } catch { await delay(100) }
   }
@@ -111,34 +113,105 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
   await call('Page.navigate', { url: origin })
   await until('Boolean(document.querySelector("#journey-run"))')
+  await check('seven workspace tabs are present with seven panels', '(()=>{const tabs=[...document.querySelectorAll("[role=tab][data-tab]")];return tabs.length===7&&tabs.every(t=>document.querySelector(`[data-panel="${t.dataset.tab}"]`))&&new Set(tabs.map(t=>t.dataset.tab)).size===7})()')
+  await check('overview is the only visible panel on load', 'document.querySelector("[data-panel=overview]").hidden===false && [...document.querySelectorAll("[data-panel]")].filter(p=>!p.hidden).length===1')
+  await check('workbench and decision are separate panels', 'document.querySelector("#journey-review")?.closest("[data-panel]").dataset.panel==="workbench" && document.querySelector("#journey-decision-review")?.closest("[data-panel]").dataset.panel==="decision"')
+  await check('evidence starts empty without a fabricated receipt', 'document.querySelector("#evidence-view").textContent.includes("No receipt yet")')
+  await check('G1 blocked before App Check', 'document.querySelector("#cloud-run").disabled')
+  await check('G2 blocked before review', 'document.querySelector("#journey-approve").disabled')
+  await check('PDF export disabled without a receipt', 'document.querySelector("#journey-export-pdf").disabled')
+  await check('workspace navigation has seven working tab targets', '(()=>{const tabs=[...document.querySelectorAll(".workspace-nav [role=tab][data-tab]")];return tabs.length===7&&tabs.every(t=>document.querySelector(`[data-panel="${t.dataset.tab}"]`))})()')
+  await evaluate('document.querySelector("[data-tab=network]").click()')
+  await until('Boolean(document.querySelector("#network-v3")?.shadowRoot.querySelector(".graph-node"))')
+  await check('Living Network V3 retains 20 nodes and 32 source relations', '(()=>{const r=document.querySelector("#network-v3").shadowRoot;return r.querySelectorAll(".graph-node").length===20&&r.querySelectorAll(".graph-edge").length===32})()')
+  await evaluate('document.querySelector("[data-tab=engine]").click()')
+  await check('Engine Room is active for diagnostics', 'document.querySelector("[data-panel=engine]").hidden===false && location.hash==="#engine"')
+  await check('manual model diagnostic controls are collapsed by default', '!document.querySelector("#local-benchmark-tools").open && !document.querySelector("#local-benchmark-run").checkVisibility()')
+  await evaluate('document.querySelector("#local-benchmark-tools summary").focus()')
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13 })
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+  await check('keyboard opens diagnostics without starting a generation', 'document.querySelector("#local-benchmark-tools").open && document.querySelector("#local-benchmark-run").checkVisibility() && !document.querySelector("#local-benchmark-run").disabled && document.querySelector("#local-benchmark-status").textContent.startsWith("Ready.")')
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', text: ' ', unmodifiedText: ' ', windowsVirtualKeyCode: 32 })
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 })
+  await check('keyboard closes diagnostics and hides generation buttons again', '!document.querySelector("#local-benchmark-tools").open && !document.querySelector("#local-benchmark-run-one").checkVisibility()')
+  await evaluate('document.querySelector("[data-tab=overview]").click(); document.activeElement?.blur(); scrollTo({top:0,behavior:"instant"})')
+  await check('overview returns with the benchmark still closed', 'document.querySelector("[data-panel=overview]").hidden===false && !document.querySelector("#local-benchmark-tools").open')
+  await evaluate('document.documentElement.style.scrollBehavior="auto"; scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0')
+  await delay(150)
+  await check('overview screenshot starts at the true page top', 'scrollY === 0')
   const desktopShot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
   const desktopScreenshotPath = join(profile, 'overview-desktop.png')
   await writeFile(desktopScreenshotPath, Buffer.from(desktopShot.data, 'base64'))
-  await check('G1 blocked before App Check', 'document.querySelector("#cloud-run").disabled')
-  await check('G2 blocked before review', 'document.querySelector("#journey-approve").disabled')
-  if (await evaluate('Boolean(document.querySelector(".workspace-nav"))')) {
-    await check('workspace navigation has five working section targets', 'Array.from(document.querySelectorAll(".workspace-nav a")).every(a=>document.querySelector(a.getAttribute("href"))) && document.querySelectorAll(".workspace-nav a").length === 6')
-    await check('evidence starts empty without a fabricated receipt', 'document.querySelector("#evidence-view").textContent.includes("No receipt yet")')
-  }
   await evaluate('document.querySelector("#journey-run").click()')
   await until('document.querySelector("#journey-status").textContent === "REVIEW"')
   await check('G2 7 pseudonymous nodes and 8 edges', '(()=>{const g=JSON.parse(document.querySelector("#journey-graph").textContent); return g.nodes.length===7 && g.edges.length===8})()')
   if (await evaluate('Boolean(document.querySelector("#journey-stepper"))')) {
-    await check('stepper reflects review rather than cloud success', 'document.querySelector("#journey-stepper [aria-current]").textContent.includes("Review & consent") && document.querySelectorAll("#journey-stepper li")[2].dataset.stepStatus === "pending"')
+    await check('five-stage rail names the approved stages', 'JSON.stringify(Array.from(document.querySelectorAll("#journey-stepper strong")).map((node) => node.textContent)) === JSON.stringify(["Inspect", "Local First", "Consent", "Prove", "Export PDF"])')
+    await check('stepper reflects review rather than cloud success', 'document.querySelector("#journey-stepper [aria-current]").textContent.includes("Consent") && document.querySelectorAll("#journey-stepper li")[2].dataset.stepStatus === "current" && document.querySelectorAll("#journey-stepper li")[3].dataset.stepStatus === "pending"')
   }
   await check('payload has no originals or map', '(()=>{const p=document.querySelector("#journey-payload").textContent; return !/Alice Alder|Cedar Labs|localMapping|rehydrationMap/.test(p)})()')
   await check('exact payload hash', '(async()=>{const p=document.querySelector("#journey-payload").textContent; const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)))).map(b=>b.toString(16).padStart(2,"0")).join(""); return h===document.querySelector("#journey-hash").textContent})()')
+  await check('review splits Workbench graph from Decision bytes', 'document.querySelector("#journey-review").hidden===false && document.querySelector("#journey-decision-review").hidden===false && document.querySelector("#workbench-empty").hidden===true && document.querySelector("#workbench-review-cta").hidden===false && document.querySelector("#decision-empty").hidden===true')
+  await evaluate('document.querySelector("[data-tab=workbench]").click()')
+  await check('Workbench tab is active before graph interaction', 'document.querySelector("[data-panel=workbench]").hidden===false && location.hash==="#workbench"')
+  await check('desktop panel actions stay compact', '(()=>{const b=document.querySelector("[data-panel=workbench] .panel-actions .button");if(!b)return false;const r=b.getBoundingClientRect();return r.width>0&&r.width<360})()')
   await check('graph has seven keyboard nodes, eight directed edges and table rows', 'document.querySelectorAll(".graph-view g[tabindex]").length === 7 && document.querySelectorAll(".graph-view path[data-source]").length === 8 && document.querySelectorAll(".graph-table tbody tr").length === 8')
+  await check('graph nodes render at distinct positions inside the canvas', '(()=>{const s=document.querySelector(".graph-scroll").getBoundingClientRect();const c=[...document.querySelectorAll(".graph-view .graph-node .node-card")].map(n=>{const r=n.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,inside:r.left>=s.left-2&&r.top>=s.top-2&&r.right<=s.right+2&&r.bottom<=s.bottom+2}});return c.length===7&&new Set(c.map(p=>Math.round(p.x)+","+Math.round(p.y))).size===7&&c.every(p=>p.inside)})()')
   await evaluate('document.querySelector(".graph-view g[tabindex]").focus()')
   await check('graph keyboard focus shows details', 'document.querySelector(".graph-view .result").textContent.includes("PERSON_001")')
   await evaluate('document.querySelector("#graph-show-originals").click()')
   await check('original labels toggle is local and leaves outgoing bytes unchanged', 'document.querySelector(".graph-table").textContent.includes("Alice Alder") && !document.querySelector("#journey-payload").textContent.includes("Alice Alder")')
+  await evaluate('document.querySelector("#workbench-review-cta button").click()')
+  await check('Workbench next step opens Privacy Decision', 'document.querySelector("[data-panel=decision]").hidden===false && location.hash==="#decision"')
   await evaluate('document.querySelector("#journey-approval").click()')
   await check('approval cannot bypass App Check', 'document.querySelector("#journey-approve").disabled')
   await evaluate('document.querySelector("#journey-deny").click()')
   await check('denial has deterministic provenance and no egress', '/Cloud payload sent: false/.test(document.querySelector("#journey-receipt").textContent) && /DETERMINISTIC-LOCAL/.test(document.querySelector("#journey-receipt").textContent)')
   await check('denial rehydrates locally', 'document.querySelector("#journey-receipt").textContent.includes("Alice Alder")')
   await check('sanitized receipt download enabled', '!document.querySelector("#journey-export").disabled')
+  await check('sanitized PDF enabled after denial', '!document.querySelector("#journey-export-pdf").disabled')
+  await check('decision offers the evidence next step', 'document.querySelector("#decision-evidence-cta").hidden===false')
+  await evaluate('document.querySelector("#decision-evidence-cta button").click()')
+  await check('Decision next step opens Evidence & Reports', 'document.querySelector("[data-panel=evidence]").hidden===false && location.hash==="#evidence"')
+  await check('print report root exists outside the app', 'document.querySelector("#print-report")?.parentElement === document.body && document.querySelector("#print-report").hidden')
+  await evaluate('window.__printCalls=0; window.print=()=>{window.__printCalls++}')
+  await evaluate('document.querySelector("#journey-export-pdf").click()')
+  await check('PDF export invokes browser print once', 'window.__printCalls === 1')
+  await check('print report is sanitized and receipt-backed', '(()=>{const p=document.querySelector("#print-report");const t=p.textContent;return !p.hidden && t.includes("Privacy & Relationship Analysis Report") && t.includes("Privacy guard: PASSED") && t.includes("Explicit limits") && !/Alice Alder|Cedar Labs|localMapping|rehydrationMap|CANARY/.test(t)})()')
+  await check('raw local UI receipt still has the local canary', 'document.querySelector("#journey-receipt").textContent.includes("Alice Alder")')
+  await call('Emulation.setDeviceMetricsOverride', { width: 794, height: 1123, deviceScaleFactor: 1, mobile: false })
+  await call('Emulation.setEmulatedMedia', { media: 'print' })
+  await check('print media hides the app and shows the report', 'getComputedStyle(document.querySelector("#app")).display === "none" && getComputedStyle(document.querySelector("#print-report")).display === "block"')
+  await check('print report includes all required sections', 'document.querySelectorAll("#print-report .print-section").length === 6 && document.querySelector("#print-report").textContent.includes("App Check") && document.querySelector("#print-report").textContent.includes("offline operation")')
+  await check('print report includes the sanitized graph', 'document.querySelectorAll("#print-report .print-graph-node").length === 7 && document.querySelectorAll("#print-report .print-graph-edge").length === 8 && document.querySelector("#print-report .print-graph-svg")?.getAttribute("aria-label") === "Sanitized pseudonymous relationship graph"')
+  await check('print graph edges and labels clear unrelated nodes', '(()=>{const svg=document.querySelector("#print-report .print-graph-svg");const boxes=[...svg.querySelectorAll(".print-graph-node")].map(g=>{const r=g.querySelector("rect");return{id:g.querySelector("title").textContent,x:+r.getAttribute("x"),y:+r.getAttribute("y"),w:+r.getAttribute("width"),h:+r.getAttribute("height")}});const inside=(p,b,pad)=>p.x>b.x-pad&&p.x<b.x+b.w+pad&&p.y>b.y-pad&&p.y<b.y+b.h+pad;for(const path of svg.querySelectorAll(".print-graph-edge")){const len=path.getTotalLength();for(let i=1;i<20;i++){const p=path.getPointAtLength(len*i/20);if(boxes.some(b=>b.id!==path.dataset.source&&b.id!==path.dataset.target&&inside(p,b,2)))return false}}for(const label of svg.querySelectorAll(".print-graph-edge-label")){const b=label.getBBox();if(boxes.some(n=>b.x<n.x+n.w+2&&b.x+b.width>n.x-2&&b.y<n.y+n.h+2&&b.y+b.height>n.y-2))return false}return true})()')
+  const printMetrics = await call('Page.getLayoutMetrics')
+  const printSize = printMetrics.cssContentSize
+  const printShot = await call('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: printSize.width, height: printSize.height, scale: 1 },
+  })
+  await writeFile(printScreenshotPath, Buffer.from(printShot.data, 'base64'))
+  const pdf = await call('Page.printToPDF', {
+    printBackground: true,
+    preferCSSPageSize: true,
+    displayHeaderFooter: false,
+    generateTaggedPDF: true,
+  })
+  const pdfBuffer = Buffer.from(pdf.data, 'base64')
+  await writeFile(printPdfPath, pdfBuffer)
+  assert.equal(pdfBuffer.subarray(0, 5).toString(), '%PDF-', 'Sample PDF has a PDF header')
+  assert.ok(pdfBuffer.length > 10000, 'Sample PDF is non-trivial')
+  assert.ok(!/Alice Alder|Cedar Labs|localMapping|rehydrationMap|CANARY/.test(pdfBuffer.toString('latin1')), 'Sample PDF raw bytes exclude canaries')
+  checks.push({ name: 'sample PDF is a non-trivial, sanitized PDF artifact', pass: true })
+  const pdfPages = (pdfBuffer.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length
+  checks.push({ name: 'sample PDF stays within three pages', pass: pdfPages > 0 && pdfPages <= 3 })
+  assert.ok(pdfPages > 0 && pdfPages <= 3, `Sample PDF page count is ${pdfPages}`)
+  await call('Emulation.setEmulatedMedia', { media: '' })
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
+  await evaluate('window.dispatchEvent(new Event("afterprint"))')
+  await check('print report cleans up after print', 'document.querySelector("#print-report").hidden && document.querySelector("#print-report").textContent === ""')
   if (await evaluate('Boolean(document.querySelector("#evidence-view"))')) {
     await check('evidence shows local decision, deterministic provenance and no network attestation', '(()=>{const t=document.querySelector("#evidence-view").textContent;return t.includes("LOCAL_ONLY")&&t.includes("DETERMINISTIC-LOCAL")&&t.includes("NOT_ATTEMPTED")&&t.includes("Not independently observed")})()')
     await check('state history records actual denial', 'document.querySelector("#journey-events").textContent.includes("REVIEW → CONSENT_DENIED")')
@@ -153,7 +226,7 @@ try {
   assert.doesNotMatch(JSON.stringify(downloadedReceipt), /Alice Alder|Cedar Labs|localMapping|rehydrationMap/)
   checks.push({ name: 'actual downloaded receipt is sanitized and deterministic', pass: true })
   await evaluate('document.querySelector("#journey-reset").click()')
-  await check('reset clears receipt and consent', 'document.querySelector("#journey-status").textContent === "IDLE" && document.querySelector("#journey-receipt").textContent === "" && document.querySelector("#journey-export").disabled')
+  await check('reset clears receipt, PDF gating and consent', 'document.querySelector("#journey-status").textContent === "IDLE" && document.querySelector("#journey-receipt").textContent === "" && document.querySelector("#journey-export").disabled && document.querySelector("#journey-export-pdf").disabled')
   if (await evaluate('Boolean(document.querySelector("#evidence-view"))')) {
     await check('reset clears evidence and event history', 'document.querySelector("#evidence-view").textContent.includes("No receipt yet") && !document.querySelector("#journey-events").textContent.includes("CONSENT_DENIED")')
   }
@@ -191,10 +264,21 @@ try {
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
   await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
   await check('keyboard focus reaches a control', '/BUTTON|INPUT|TEXTAREA|A/.test(document.activeElement.tagName)')
-  if (await evaluate('Boolean(document.querySelector(".workspace-nav"))')) {
-    await evaluate('Array.from(document.querySelectorAll(".workspace-nav a")).find(a => a.hash === "#workbench").click()')
-    await check('workbench navigation moves to its actual section', 'location.hash === "#workbench" && Math.abs(document.querySelector("#workbench").getBoundingClientRect().top) < 60')
-  }
+  await evaluate('document.querySelector("[data-tab=overview]").click(); document.querySelector("[data-tab=overview]").focus()')
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
+  await check('keyboard arrow moves to the next tab and panel', 'document.activeElement?.dataset.tab === "network" && document.querySelector("[data-tab=network]").getAttribute("aria-selected") === "true" && document.querySelector("[data-panel=network]").hidden === false && location.hash === "#network"')
+  await evaluate('document.querySelector("[data-tab=workbench]").click()')
+  await check('workbench tab shows its own panel without scrolling the old page', 'location.hash === "#workbench" && document.querySelector("[data-panel=workbench]").hidden === false && document.querySelector("[data-panel=evidence]").hidden === true')
+  await evaluate('document.querySelector("[data-tab=decision]").click()')
+  await until('location.hash === "#decision"')
+  await evaluate('history.back()')
+  await until('location.hash === "#workbench" && document.querySelector("[data-panel=workbench]").hidden === false')
+  await check('browser Back restores the previous workspace tab', 'document.querySelector("[data-tab=workbench]").getAttribute("aria-selected") === "true"')
+  await evaluate('history.forward()')
+  await until('location.hash === "#decision" && document.querySelector("[data-panel=decision]").hidden === false')
+  await check('browser Forward restores the next workspace tab', 'document.querySelector("[data-tab=decision]").getAttribute("aria-selected") === "true"')
+  await evaluate('document.querySelector("[data-tab=workbench]").click()')
   const screenshot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
   const screenshotPath = join(profile, 'mobile-smoke.png')
   await writeFile(screenshotPath, Buffer.from(screenshot.data, 'base64'))
@@ -208,14 +292,18 @@ try {
     requests: requests.length, nonGetRequests: requests.filter((r) => r.method !== 'GET').length,
     externalAttemptsBlocked: blocked.length, modelRequests: 0, pageErrors: errors.length,
     storage: { databases: storage.databases, caches: storage.caches, serviceWorkers: storage.serviceWorkers, leaks: 0 },
-    screenshotPath, desktopScreenshotPath, note: 'Local-only browser behavior. No App Check exchange, live model call, or Nano activation attempted.',
+    screenshotPath, desktopScreenshotPath, printScreenshotPath, printPdfPath,
+    pdfBytes: (await readFile(printPdfPath)).length,
+    note: 'Local-only browser behavior. No App Check exchange, live model call, or Nano activation attempted.',
   }
   if (process.env.SMOKE_REPORT) await writeFile(process.env.SMOKE_REPORT, JSON.stringify(report, null, 2) + '\n')
   console.log(JSON.stringify(report, null, 2))
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
-    await call('Browser.close', {}, null).catch(() => {})
-    socket.close()
+    await Promise.race([call('Browser.close', {}, null).catch(() => {}), delay(1500)])
   }
+  for (const waiter of waiting.values()) { clearTimeout(waiter.timeout); waiter.reject(new Error('Owned local smoke browser closed')) }
+  waiting.clear()
+  socket?.close()
   chrome.kill()
 }

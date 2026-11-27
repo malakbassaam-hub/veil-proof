@@ -67,3 +67,7 @@ The private original retains its full history and all five unverified starter gr
 ## Filtered publication snapshot
 
 This distribution is an isolated filtered snapshot. Original commit IDs above document real chronology; their original objects remain in the private source archive and were not imported here. Five unverified graphics and the private planning DOCX are omitted. The new root commit is preparation metadata, not the date the underlying work was authored. See PUBLICATION-CANDIDATE.md and PUBLICATION-PROVENANCE.json.
+
+## November27 integration projection
+
+OpenCode's interrupted local-first implementation was recovered and completed by Codex, with accurate engine/fallback provenance and preserved historical evidence. This release projection contains reviewed files over the existing public ancestry; original private commits/WIP/bundles remain preserved privately. No private history was rewritten or imported. Publication date is not claimed as creation date.

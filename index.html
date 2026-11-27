@@ -5,19 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/veil-proof.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080E1C" />
-    <meta name="description" content="A minimal feasibility test for local Chrome AI, Firebase AI Logic, and privacy redaction." />
-    <title>VEIL PROOF — Feasibility Test</title>
+    <meta name="description" content="VEIL PROOF is a local-first privacy decision workspace: inspect a synthetic case, review exact bytes, gate cloud egress, and export a sanitized receipt." />
+    <title>VEIL PROOF — Privacy you can prove.</title>
   </head>
   <body>
     <div id="app"></div>
-    <aside aria-labelledby="local-benchmark-title" style="margin: 1rem auto; max-width: 70rem; padding: 1rem;">
-      <h2 id="local-benchmark-title">Temporary Local Benchmark</h2>
-      <button id="local-benchmark-run-one" type="button">Run 1 Local Benchmark Attempt</button>
-      <button id="local-benchmark-run" type="button">Run 10 Local Benchmark Attempts</button>
-      <button id="local-benchmark-export" type="button" disabled>Download Sanitized Results</button>
-      <p id="local-benchmark-status" role="status" aria-live="polite">Ready. The benchmark runs only when you click the button.</p>
-      <pre id="local-benchmark-single-result" aria-live="polite"></pre>
-    </aside>
     <script type="module" src="/src/main.js"></script>
     <script type="module">
       const button = document.querySelector('#local-benchmark-run')

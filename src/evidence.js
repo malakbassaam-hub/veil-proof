@@ -1,3 +1,54 @@
+import { sanitizeDeviceObservation } from './on-device-workflow.js'
+import { LOCAL_ANALYSIS_FALLBACK_REASONS, LocalAnalysisEngine } from './local-analysis.js'
+import { DEFAULT_GRAPH_RELATIONSHIP_TYPES } from './graph-schema.js'
+
+function safeValidatedEdge(receipt) {
+  const answer = receipt.answer
+  if (receipt.responseValidation !== 'VALIDATED' || !answer ||
+      typeof answer.source !== 'string' || typeof answer.target !== 'string' ||
+      answer.source === answer.target ||
+      !/^(?:PERSON|COMPANY)_\d{3,}$/.test(answer.source ?? '') ||
+      !/^(?:PERSON|COMPANY)_\d{3,}$/.test(answer.target ?? '') ||
+      !DEFAULT_GRAPH_RELATIONSHIP_TYPES.includes(answer.relationship)) return null
+  return { source: answer.source, relationship: answer.relationship, target: answer.target }
+}
+
+const PRIVACY_GUARD_SCOPES = new Set([
+  'EXACT_OUTGOING_PAYLOAD + REHYDRATION_MAP',
+  'EXACT_OUTGOING_PAYLOAD',
+])
+
+function safePrivacyGuard(value) {
+  if (!value || value.status !== 'PASSED' || value.source !== 'APP_AUDIT' ||
+      !PRIVACY_GUARD_SCOPES.has(value.scope) ||
+      typeof value.checkedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.checkedAt) ||
+      Number.isNaN(Date.parse(value.checkedAt))) return null
+  return Object.freeze({
+    status: 'PASSED',
+    checkedAt: value.checkedAt,
+    source: 'APP_AUDIT',
+    scope: value.scope,
+  })
+}
+
+function safeFallback(value) {
+  if (!value || value.used !== true ||
+      value.from !== LocalAnalysisEngine.GEMINI_NANO ||
+      value.to !== LocalAnalysisEngine.DETERMINISTIC_LOCAL ||
+      !LOCAL_ANALYSIS_FALLBACK_REASONS.has(value.reason)) return null
+  return Object.freeze({
+    used: true,
+    from: value.from,
+    to: value.to,
+    reason: value.reason,
+  })
+}
+
+function safeAnalysisEngine(value) {
+  return Object.values(LocalAnalysisEngine).includes(value) ? value : null
+}
+
 export const EvidenceProvenance = Object.freeze({
   SDK_REPORTED: 'SDK_REPORTED',
   MOCK: 'MOCK',
@@ -56,6 +107,8 @@ export function buildEvidenceReceipt({
   exportedAt = new Date().toISOString(),
 }) {
   const audit = receipt.auditEntry
+  const headerSource = ['CDP_NETWORK', 'NODE_FETCH_OPTIONS', 'MOCK_HTTP_RECEIVER'].includes(appCheck.networkHeaderSource)
+    ? appCheck.networkHeaderSource : null
   return {
     schema: 'veil-proof-evidence-receipt/v1',
     exportedAt,
@@ -71,13 +124,19 @@ export function buildEvidenceReceipt({
     provenance: receipt.provenance ?? EvidenceProvenance.UNVERIFIED,
     localProvenance: receipt.localProvenance ?? null,
     cloudProvenance: receipt.cloudProvenance ?? null,
+    analysisEngine: safeAnalysisEngine(receipt.analysisEngine),
+    fallback: safeFallback(receipt.fallback),
     inferenceSource: ['in_cloud', 'on_device'].includes(receipt.result?.response?.inferenceSource)
-      ? receipt.result.response.inferenceSource : null,
+      ? receipt.result.response.inferenceSource : (receipt.onDevice ? sanitizeDeviceObservation(receipt.onDevice).inferenceSource : null),
+    ...(receipt.onDevice ? { onDevice: sanitizeDeviceObservation(receipt.onDevice) } : {}),
+    validatedEdge: safeValidatedEdge(receipt),
+    privacyGuard: safePrivacyGuard(receipt.privacyGuard),
     appCheck: {
       verified: appCheck.verified === true,
       provider: appCheck.provider ?? 'none',
       provenance: EvidenceProvenance.APP_AUDIT,
-      networkHeaderObserved: false,
+      networkHeaderObserved: appCheck.networkHeaderObserved === true && headerSource !== null,
+      networkHeaderSource: headerSource,
     },
     audit: audit
       ? {
@@ -108,7 +167,12 @@ export function buildEvidenceReceipt({
       model: EvidenceProvenance.APP_AUDIT,
       latencyMs: EvidenceProvenance.APP_AUDIT,
       graphSummary: EvidenceProvenance.APP_AUDIT,
-      inferenceSource: receipt.cloudProvenance ?? EvidenceProvenance.UNVERIFIED,
+      inferenceSource: receipt.cloudProvenance ?? (receipt.onDevice ? sanitizeDeviceObservation(receipt.onDevice).provenance : EvidenceProvenance.UNVERIFIED),
+      onDevice: EvidenceProvenance.APP_AUDIT,
+      validatedEdge: receipt.provenance === EvidenceProvenance.MOCK ? EvidenceProvenance.MOCK : EvidenceProvenance.APP_AUDIT,
+      privacyGuard: EvidenceProvenance.APP_AUDIT,
+      analysisEngine: EvidenceProvenance.APP_AUDIT,
+      fallback: EvidenceProvenance.APP_AUDIT,
     },
     graphSummary: receipt.graph
       ? {

@@ -145,4 +145,23 @@ test('exports a sanitized receipt with provenance and no original labels', async
   assert.equal(serialized.includes('Cedar Labs'), false)
   assert.equal(serialized.includes('localMapping'), false)
   assert.equal(serialized.includes('rehydrationMap'), false)
+  assert.equal(evidence.privacyGuard.status, 'PASSED')
+  assert.equal(evidence.privacyGuard.source, 'APP_AUDIT')
+})
+
+test('does not export a forged or malformed privacy-guard PASS', () => {
+  const evidence = buildEvidenceReceipt({
+    receipt: {
+      payloadHash: 'a'.repeat(64),
+      privacyGuard: {
+        status: 'PASSED',
+        source: 'ALICE_ALDER_SECRET',
+        scope: 'EVERYTHING',
+        checkedAt: 'not-a-date',
+      },
+    },
+    route: 'LOCAL_ONLY',
+  })
+  assert.equal(evidence.privacyGuard, null)
+  assert.equal(JSON.stringify(evidence).includes('ALICE_ALDER_SECRET'), false)
 })

@@ -1,0 +1,10 @@
+/* Integration surface only; preserve the approved Living Network visual language. */
+.on-device-panel{margin:24px 0;padding:24px;border:1px solid #425A85;border-radius:12px;background:#13213A;color:#D7E3FA}
+.on-device-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.on-device-heading h3{font-size:24px;line-height:1.3;font-weight:550;letter-spacing:-.02em;margin:0 0 14px;color:#F3F7FF}
+.on-device-heading .step{font-size:12px;margin:0 0 9px}.on-device-panel>p{font-size:16px;line-height:1.75;max-width:880px}
+.on-device-panel .button{font-size:15px;min-height:46px;margin:10px 8px 10px 0}.on-device-panel .status{white-space:normal;overflow-wrap:anywhere;font-size:12px;max-width:180px}
+#on-device-progress{font-size:15px;line-height:1.7;border-left:2px solid #799BFF;padding:12px 15px;background:#1B2C49;border-radius:0 6px 6px 0}
+#on-device-answer{background:#F3F7FF;color:#1B2D4D;padding:20px;border-radius:8px;overflow-wrap:anywhere}#on-device-answer p{font-size:16px;line-height:1.7}
+#on-device-answer[hidden]{display:none}.on-device-panel .on-device-limits{font-size:13px;color:#BDCEEC;margin-bottom:0}
+@media(max-width:720px){.on-device-panel{padding:20px 16px}.on-device-heading{flex-wrap:wrap;gap:0}.on-device-heading h3{font-size:23px}.on-device-panel .button{width:100%;margin-right:0}.on-device-panel>p{font-size:15px}}

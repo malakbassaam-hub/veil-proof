@@ -1,4 +1,17 @@
+import { mountNetworkV3 } from './network-v3.js'
+import { nanoTextOptions, requireReadyNano, NanoReadinessError } from './nano-readiness.js'
 import './style.css'
+import './competition.css'
+import './living-network.css'
+import './on-device.css'
+import './workspace-tabs.css'
+import './print.css'
+import { createOnDeviceModel } from './firebase-local.js'
+import { runOnDeviceReview, DeviceState, deviceStateFor } from './on-device-workflow.js'
+import { localAnalysisFallbackReason, localAnalysisEngineLabel } from './local-analysis.js'
+import { enhanceWorkspace, updateWorkspaceState } from './competition-ui.js'
+import { buildWorkspaceLayout } from './workspace-layout.js'
+import { activateWorkspaceTab, initWorkspaceTabs } from './workspace-tabs.js'
 import { initializeApp } from 'firebase/app'
 import {
   CustomProvider,
@@ -33,6 +46,7 @@ import {
   validateLocalExtraction,
 } from './local-inference.js'
 import { getAIWithAppCheck } from './firebase-ai.js'
+import { verifyAppCheckToken } from './app-check-verification.js'
 import {
   assertInferenceClassification,
   ConsentRouter,
@@ -51,9 +65,9 @@ import {
 } from './document-review.js'
 import { G2Journey } from './g2-journey.js'
 import { G2JourneyState } from './g2-state-machine.js'
-import { createG2CloudSender } from './g2-cloud.js'
+import { createG2CloudSender, G2_MAX_OUTPUT_TOKENS } from './g2-cloud.js'
 import { sanitizeAuditError } from './audit-sanitizer.js'
-import { renderGraphView } from './graph-view.js'
+import { renderGraphView, disposeGraphView } from './graph-view.js'
 import { renderEvidenceView, renderJourneyEvents, renderJourneySteps } from './workspace-ui.js'
 import {
   buildEvidenceReceipt,
@@ -61,6 +75,7 @@ import {
   isSdkReported,
   provenanceLabel,
 } from './evidence.js'
+import { buildEvidenceReport, renderEvidenceReport } from './evidence-report.js'
 
 const MODEL_NAME = 'gemini-3.5-flash-lite'
 const G2_CLOUD_SYSTEM_INSTRUCTION = [
@@ -145,6 +160,8 @@ let g2SensitiveItems = []
 let g2ReviewedPayload = null
 let g2ReceiptExport = null
 let localAvailability = 'checking'
+let localInferenceController = null
+let localInferenceEpoch = 0
 if (privacyPassed) {
   consentRouter.requestConsent(cloudPayload, 'Synthetic graph entity-relationship extraction').catch((err) => {
     console.error('Failed to initialize consent router request:', err)
@@ -298,7 +315,7 @@ document.querySelector('#app').innerHTML = `
         <div id="journey-result" class="result" aria-live="polite">No G2 journey has run yet.</div>
 
         <div id="journey-review" class="journey-review" hidden>
-          <div id="journey-visual-graph" class="graph-view"></div>
+          <div id="journey-visual-graph" class="graph-view living-graph"></div>
           <div class="journey-graph-grid">
             <div class="data-block"><span>Pseudonymized graph (human view)</span><pre id="journey-graph"></pre></div>
             <div class="data-block"><span>Exact outgoing payload (byte-for-byte)</span><pre id="journey-payload"></pre></div>
@@ -317,6 +334,8 @@ document.querySelector('#app').innerHTML = `
 
         <div id="journey-receipt" class="journey-receipt" aria-live="polite"></div>
         <button id="journey-export" class="button button-dark" type="button" disabled>Download sanitized evidence receipt</button>
+        <button id="journey-export-pdf" class="button button-dark" type="button" aria-describedby="journey-print-note" disabled>Export sanitized PDF</button>
+        <p id="journey-print-note" class="print-note">Print dialog → Save as PDF. Disable browser headers/footers for a clean artifact.</p>
         <button id="journey-retry-review" class="button button-dark" type="button" hidden>Review same payload for an additional attempt</button>
         <button id="journey-reset" class="button button-dark" type="button" disabled>Start a new journey</button>
       </section>
@@ -347,6 +366,12 @@ document.querySelector('#app').innerHTML = `
 `
 
 const element = (id) => document.getElementById(id)
+const printReportRoot = document.createElement('div')
+printReportRoot.id = 'print-report'
+printReportRoot.className = 'print-report'
+printReportRoot.hidden = true
+printReportRoot.setAttribute('aria-hidden', 'true')
+document.body.append(printReportRoot)
 const localButton = element('local-run')
 const deterministicButton = element('deterministic-run')
 const appCheckButton = element('app-check-verify')
@@ -385,10 +410,67 @@ const journeyGuard = element('journey-guard')
 const journeyApproval = element('journey-approval')
 const journeyDenyButton = element('journey-deny')
 const journeyApproveButton = element('journey-approve')
+let cloudInferenceController = null
+let cloudInferenceEpoch = 0
+const cloudCancel = document.createElement('button')
+cloudCancel.id = 'journey-cloud-cancel'
+cloudCancel.type = 'button'
+cloudCancel.className = 'button button-dark'
+cloudCancel.hidden = true
+cloudCancel.textContent = 'Cancel cloud request'
+journeyApproveButton.after(cloudCancel)
+cloudCancel.addEventListener('click', () => {
+  cloudInferenceController?.abort()
+  cloudCancel.disabled = true
+  journeyResult.textContent = 'Cancellation requested. Delivery may already have occurred; no automatic retry.'
+})
 const journeyReceipt = element('journey-receipt')
 const journeyRetryButton = element('journey-retry-review')
 const journeyExportButton = element('journey-export')
+const journeyExportPdfButton = element('journey-export-pdf')
 const journeyResetButton = element('journey-reset')
+
+const localPanel = document.createElement('section')
+localPanel.className = 'on-device-panel'
+localPanel.setAttribute('aria-labelledby', 'on-device-title')
+localPanel.innerHTML = '<div class="on-device-heading"><div><p class="step">LOCAL ANALYSIS / NO CLOUD</p><h3 id="on-device-title">Complete the local analysis.</h3></div><span id="on-device-state" class="status pending">NOT CHECKED</span></div><p>Graph extraction above is deterministic. This optional step asks Chrome\'s built-in model to select one grounded relationship from the exact pseudonymous graph. If the model is unavailable, fails, or reaches its bounded timeout, the deterministic local engine completes the same bounded selection. No cloud fallback occurs.</p><button id="journey-on-device" class="button button-dark" type="button">Run local analysis · no cloud</button><button id="journey-on-device-cancel" class="button button-dark" type="button" hidden>Cancel local inference</button><p id="on-device-progress" aria-live="polite">Only an already available model may run; no download is started. If it is unavailable, deterministic fallback completes locally.</p><div id="on-device-answer" hidden><strong>Validated local result</strong><p id="on-device-edge"></p><p id="on-device-local-edge"></p><button id="on-device-inspect" class="button button-dark" type="button">Explore this relationship</button></div><p class="on-device-limits">An SDK on_device result identifies the execution route. A deterministic fallback is labeled DETERMINISTIC-LOCAL, never Gemini Nano. Exact Nano version and independent offline transport remain unverified.</p>'
+journeyGuard.after(localPanel)
+const onDeviceButton = element('journey-on-device')
+const onDeviceCancel = element('journey-on-device-cancel')
+const onDeviceStatus = element('on-device-state')
+const onDeviceProgress = element('on-device-progress')
+let onDeviceAttempted = false
+
+buildWorkspaceLayout()
+mountNetworkV3()
+initWorkspaceTabs()
+enhanceWorkspace()
+const journeyDecisionReview = element('journey-decision-review')
+const workbenchEmpty = element('workbench-empty')
+const workbenchReviewCta = element('workbench-review-cta')
+const decisionEmpty = element('decision-empty')
+const decisionEvidenceCta = element('decision-evidence-cta')
+
+function showDeviceState(state, message) {
+  setStatus([onDeviceStatus], state === DeviceState.VERIFIED_ON_DEVICE ? 'pass' : state === DeviceState.AVAILABLE ? 'pending' : 'blocked', state)
+  onDeviceProgress.textContent = message
+  element('engine-local-analysis').textContent = state + ': ' + message
+}
+
+function showLocalAnalysisComplete(receipt) {
+  const fallback = receipt?.fallback?.used === true
+  element('engine-local-analysis').textContent = 'Local Analysis Complete. Engine: ' + localAnalysisEngineLabel(receipt.analysisEngine) +
+    (fallback ? '. Fallback: ' + receipt.fallback.reason : '. No deterministic fallback used.') +
+    '. Exact Nano version UNVERIFIED; independent offline inference NOT ESTABLISHED. No cloud sender called.'
+  setStatus([onDeviceStatus], fallback ? 'deterministic' : 'pass', 'LOCAL ANALYSIS COMPLETE')
+  if (fallback) {
+    onDeviceProgress.textContent =
+      'Completed locally with the deterministic engine. The built-in model was unavailable or did not produce a verified result. No cloud sender was called, and Gemini Nano is not claimed.'
+  } else {
+    onDeviceProgress.textContent =
+      'Completed with SDK-reported on_device inference. Graph extraction remains deterministic, and no cloud sender was called.'
+  }
+}
 
 function setStatus(elements, state, text) {
   for (const item of elements) {
@@ -398,7 +480,7 @@ function setStatus(elements, state, text) {
 }
 
 function errorText(error, sensitiveItems = []) {
-  const configValues = [...Object.values(firebaseConfig), appCheckSiteKey].filter(Boolean)
+  const configValues = [...Object.values(firebaseConfig), appCheckSiteKey, appCheckDebugToken].filter(Boolean)
   return sanitizeAuditError(error, { sensitiveItems: [...sensitiveItems, ...configValues] })
 }
 
@@ -512,11 +594,51 @@ const JOURNEY_STATE_TONE = {
   [G2JourneyState.CLOUD_RESPONSE_INVALID]: 'fail',
   [G2JourneyState.BLOCKED_BY_GUARD]: 'blocked',
   [G2JourneyState.LOCAL_UNAVAILABLE]: 'blocked',
+  [G2JourneyState.LOCAL_AI_RUNNING]: 'pending',
+  [G2JourneyState.LOCAL_AI_DONE]: 'pass',
+}
+
+function currentEvidenceReceipt() {
+  if (!g2ReceiptExport) return null
+  return buildEvidenceReceipt({
+    ...g2ReceiptExport,
+    appCheck: {
+      verified: appCheckVerified,
+      provider: appCheckDebugEnabled
+        ? 'debug'
+        : appCheckSiteKey
+          ? 'recaptcha-enterprise'
+          : 'none',
+    },
+  })
+}
+
+function currentReportEvidence() {
+  const evidence = currentEvidenceReceipt()
+  if (!evidence) return null
+  const projection = g2Journey.review?.safeGraph
+  return projection ? { ...evidence, graphProjection: projection } : evidence
+}
+
+function evidenceReportFor(evidence) {
+  if (!evidence) return null
+  try {
+    return buildEvidenceReport(evidence)
+  } catch {
+    return null
+  }
 }
 
 function setJourneyStatus(state, tone = JOURNEY_STATE_TONE[state] ?? 'pending') {
   setStatus(journeyStatusEls, tone, state)
-  renderJourneySteps(element('journey-stepper'), state, g2Journey.receipt?.responseValidation, g2Journey.receipt?.egressAttempts)
+  updateWorkspaceState(state, g2Journey.receipt)
+  renderJourneySteps(
+    element('journey-stepper'),
+    state,
+    g2Journey.receipt?.responseValidation,
+    g2Journey.receipt?.egressAttempts,
+    Boolean(evidenceReportFor(currentReportEvidence())),
+  )
 }
 
 function updateG2GuardNote() {
@@ -526,22 +648,31 @@ function updateG2GuardNote() {
   }
   const appCheck = appCheckVerified
     ? 'App Check is verified; cloud approval is enabled.'
-    : 'App Check is not verified; verify it in Card 03 before cloud approval. Local-only remains available.'
+    : 'App Check is not verified; open Engine room > Firebase AI Logic before cloud approval. Local-only remains available.'
   journeyGuard.textContent =
     `Leak scanner PASS — the exact payload contains no original label and no rehydration-map field. ${appCheck}`
 }
 
 function updateG2Controls() {
   const state = g2Journey.state
-  const reviewReady = state === G2JourneyState.REVIEW
+  const reviewReady = state === G2JourneyState.REVIEW && !cloudInferenceController
   const busy = [
     G2JourneyState.LOCAL_RUNNING,
     G2JourneyState.SANITIZING,
     G2JourneyState.SENDING,
-  ].includes(state)
+    G2JourneyState.LOCAL_AI_RUNNING,
+  ].includes(state) || Boolean(cloudInferenceController)
+  cloudCancel.hidden = !cloudInferenceController
+  cloudCancel.disabled = cloudInferenceController?.signal.aborted ?? false
   journeyReview.hidden = !g2ReviewedPayload
+  if (journeyDecisionReview) journeyDecisionReview.hidden = !g2ReviewedPayload
+  if (workbenchEmpty) workbenchEmpty.hidden = Boolean(g2ReviewedPayload)
+  if (workbenchReviewCta) workbenchReviewCta.hidden = !g2ReviewedPayload
+  if (decisionEmpty) decisionEmpty.hidden = Boolean(g2ReviewedPayload)
   journeyRunButton.disabled = state !== G2JourneyState.IDLE
   journeyApproval.disabled = !reviewReady
+  onDeviceButton.disabled = !reviewReady || onDeviceAttempted || g2Boundary.getAuditLog().length > 0
+  onDeviceCancel.hidden = state !== G2JourneyState.LOCAL_AI_RUNNING
   if (!reviewReady) journeyApproval.checked = false
   journeyDenyButton.disabled = !reviewReady
   journeyApproveButton.disabled = !(
@@ -552,20 +683,25 @@ function updateG2Controls() {
     appCheckVerified
   )
   journeyResetButton.disabled = state === G2JourneyState.IDLE || busy
-  journeyExportButton.disabled = !g2ReceiptExport
+  const evidence = currentEvidenceReceipt()
+  const report = evidenceReportFor(currentReportEvidence())
+  if (decisionEvidenceCta) decisionEvidenceCta.hidden = !evidence
+  journeyExportButton.disabled = !evidence
+  journeyExportPdfButton.disabled = !report
   journeyRetryButton.hidden = !(state === G2JourneyState.CLOUD_ERROR && g2Boundary.getAuditLog().at(-1)?.metadata?.retryEligible)
-  renderJourneySteps(element('journey-stepper'), state, g2Journey.receipt?.responseValidation, g2Journey.receipt?.egressAttempts)
+  renderJourneySteps(element('journey-stepper'), state, g2Journey.receipt?.responseValidation, g2Journey.receipt?.egressAttempts, Boolean(report))
   renderJourneyEvents(element('journey-events'), g2Journey.history)
-  renderEvidenceView(element('evidence-view'), g2ReceiptExport ? buildEvidenceReceipt({
-    ...g2ReceiptExport,
-    appCheck: { verified: appCheckVerified, provider: appCheckDebugEnabled ? 'debug' : appCheckSiteKey ? 'recaptcha-enterprise' : 'none' },
-  }) : null)
+  renderEvidenceView(element('evidence-view'), evidence)
   updateG2GuardNote()
 }
 
 function renderJourneyReview(review) {
   g2ReviewedPayload = review.outgoingPayload
   journeyReview.hidden = false
+  if (journeyDecisionReview) journeyDecisionReview.hidden = false
+  if (workbenchEmpty) workbenchEmpty.hidden = true
+  if (workbenchReviewCta) workbenchReviewCta.hidden = false
+  if (decisionEmpty) decisionEmpty.hidden = true
   journeyGraph.textContent = JSON.stringify(review.safeGraph, null, 2)
   journeyPayload.textContent = review.outgoingPayload
   journeyHash.textContent = review.payloadHash
@@ -573,6 +709,7 @@ function renderJourneyReview(review) {
   renderGraphView(element('journey-visual-graph'), {
     safeGraph: review.safeGraph,
     localGraph: g2Journey.rehydrate(),
+    sourceText: SYNTHETIC_GRAPH_DOCUMENT,
   })
   updateG2GuardNote()
 }
@@ -591,8 +728,21 @@ function renderJourneyReceipt(receipt, route, extra = {}) {
   if (receipt.provenance) {
     lines.push(`Evidence provenance: ${provenanceLabel(receipt.provenance)}`)
   }
+  if (receipt.analysisEngine) {
+    lines.push(`Local analysis engine: ${localAnalysisEngineLabel(receipt.analysisEngine)}`)
+  }
+  if (receipt.fallback?.used) {
+    lines.push(`Local fallback: ${receipt.fallback.from} -> ${receipt.fallback.to} (${receipt.fallback.reason})`)
+  }
 
+  if (receipt.onDevice) lines.push('On-device reasoning: ' + receipt.onDevice.state + ' / SDK source: ' + (receipt.onDevice.inferenceSource ?? 'none'), 'Graph extraction remains deterministic. Model version UNVERIFIED; independent offline proof NOT ESTABLISHED.')
   if (route === 'LOCAL_ONLY') {
+    if (extra.answer) {
+      lines.push(`Validated local selection: ${extra.answer.source} -> ${extra.answer.relationship} -> ${extra.answer.target}`)
+    }
+    if (extra.localEdge) {
+      lines.push(`Locally rehydrated selection: ${extra.localEdge.source} -> ${extra.localEdge.relationship} -> ${extra.localEdge.target}`)
+    }
     lines.push('Locally rehydrated graph:')
     lines.push(JSON.stringify(receipt.graph, null, 2))
   } else {
@@ -626,6 +776,20 @@ function renderJourneyReceipt(receipt, route, extra = {}) {
 }
 
 function resetJourneyView() {
+  cloudInferenceEpoch++
+  cloudInferenceController?.abort()
+  cloudInferenceController = null
+  localInferenceEpoch++
+  localInferenceController?.abort()
+  localInferenceController = null
+  onDeviceAttempted = false
+  element('engine-local-analysis').textContent = 'No optional local analysis attempted in this journey. Graph extraction is deterministic.'
+  onDeviceStatus.className = 'status pending'
+  onDeviceStatus.textContent = 'NOT CHECKED'
+  onDeviceProgress.textContent = 'Only an already available model may run. Downloads and browser changes require owner approval.'
+  element('on-device-answer').hidden = true
+  element('on-device-edge').textContent = ''
+  element('on-device-local-edge').textContent = ''
   g2Router = new ConsentRouter()
   g2Boundary = new CloudEgressBoundary({ router: g2Router })
   g2Journey = new G2Journey({ router: g2Router, boundary: g2Boundary })
@@ -640,14 +804,99 @@ function resetJourneyView() {
   journeyApproval.checked = false
   journeyApproval.disabled = true
   journeyReview.hidden = true
+  if (journeyDecisionReview) journeyDecisionReview.hidden = true
+  if (workbenchEmpty) workbenchEmpty.hidden = false
+  if (workbenchReviewCta) workbenchReviewCta.hidden = true
+  if (decisionEmpty) decisionEmpty.hidden = false
+  if (decisionEvidenceCta) decisionEvidenceCta.hidden = true
   journeyReceipt.textContent = ''
-  element('journey-visual-graph').replaceChildren()
+  printReportRoot.replaceChildren()
+  printReportRoot.hidden = true
+  printReportRoot.setAttribute('aria-hidden', 'true')
+  disposeGraphView(element('journey-visual-graph'))
   journeyResult.textContent = 'No G2 journey has run yet.'
   setJourneyStatus(G2JourneyState.IDLE)
   updateG2Controls()
 }
 
 journeySource.textContent = SYNTHETIC_GRAPH_DOCUMENT
+
+onDeviceButton.addEventListener('click', async () => {
+  if (onDeviceAttempted || g2Journey.state !== G2JourneyState.REVIEW) return
+  const current = g2Journey, epoch = ++localInferenceEpoch
+  const controller = new AbortController()
+  localInferenceController = controller
+  onDeviceAttempted = true
+  journeyApproval.checked = false
+  element('on-device-answer').hidden = true
+  let observation
+  try {
+    const review = current.beginOnDevice()
+    if (!isGoogleChrome()) throw new NanoReadinessError('NANO_UNAVAILABLE')
+    setJourneyStatus(current.state)
+    updateG2Controls()
+    showDeviceState(DeviceState.BLOCKED, 'Checking readiness without initializing or downloading a model…')
+    const run = await runOnDeviceReview({ review, createModel: createOnDeviceModel, signal: controller.signal,
+      onStage(stage) {
+        if (epoch !== localInferenceEpoch || controller.signal.aborted) return
+        showDeviceState(DeviceState.AVAILABLE, stage === 'AVAILABLE' ? 'Already available. No generation yet.' : stage === 'INITIALIZING' ? 'Initializing the local-only Firebase SDK model…' : 'One on-device request is running. Cloud remains unauthorized.')
+      } })
+    observation = run.observation
+    if (epoch !== localInferenceEpoch || current !== g2Journey) return
+    const receipt = current.completeOnDevice(run)
+    showLocalAnalysisComplete(receipt)
+    element('on-device-edge').textContent = receipt.answer.source + ' → ' + receipt.answer.relationship + ' → ' + receipt.answer.target
+    element('on-device-local-edge').textContent = 'Rehydrated only here: ' + receipt.localEdge.source + ' → ' + receipt.localEdge.relationship + ' → ' + receipt.localEdge.target
+    element('on-device-answer').hidden = false
+    setJourneyStatus(current.state)
+    renderJourneyReceipt(receipt, 'ON_DEVICE', { answer: receipt.answer, localEdge: receipt.localEdge, localGraph: receipt.graph })
+  } catch (error) {
+    if (epoch !== localInferenceEpoch || current !== g2Journey) return
+    let failure = error
+    const failed = error.observation ?? current.onDeviceObservation ?? { ...observation, state: deviceStateFor(error), failureCode: error.code, reviewedPayloadHash: current.review?.payloadHash }
+    const reason = localAnalysisFallbackReason(error)
+    if (reason && current.state === G2JourneyState.LOCAL_AI_RUNNING) {
+      try {
+        const receipt = current.completeDeterministicFallback({ observation: failed, reason })
+        showLocalAnalysisComplete(receipt)
+        element('on-device-edge').textContent = 'Deterministic selection: ' + receipt.answer.source + ' -> ' + receipt.answer.relationship + ' -> ' + receipt.answer.target
+        element('on-device-local-edge').textContent = 'Rehydrated only here: ' + receipt.localEdge.source + ' -> ' + receipt.localEdge.relationship + ' -> ' + receipt.localEdge.target
+        element('on-device-answer').hidden = false
+        setJourneyStatus(current.state)
+        journeyResult.textContent = [
+          'Local Analysis Complete - the deterministic local engine completed the analysis from an edge already present in the reviewed graph.',
+          'The built-in model was unavailable or did not return a verified result. No cloud sender was called.',
+          'Engine attribution: ' + localAnalysisEngineLabel(receipt.analysisEngine) + '.',
+          'Fallback reason: ' + receipt.fallback.reason + '.',
+        ].join('\n')
+        renderJourneyReceipt(receipt, 'LOCAL_ONLY', { answer: receipt.answer, localEdge: receipt.localEdge, localGraph: receipt.graph })
+        return
+      } catch (fallbackError) {
+        failure = fallbackError
+      }
+    }
+    if (current.state === G2JourneyState.LOCAL_AI_RUNNING) current.failOnDevice(failure.observation ?? failed)
+    const code = /^[A-Z][A-Z0-9_]{1,79}$/.test(failure.code ?? '') ? failure.code : 'ON_DEVICE_RUNTIME_ERROR'
+    showDeviceState(deviceStateFor(failure), code + '. No automatic retry or cloud authorization. Keep local only, or start a fresh review for a new local attempt.')
+    setJourneyStatus(current.state)
+    if (current.receipt) renderJourneyReceipt(current.receipt, 'LOCAL_ATTEMPT_FAILED')
+  } finally {
+    if (epoch === localInferenceEpoch) { localInferenceController = null; updateG2Controls() }
+  }
+})
+onDeviceCancel.addEventListener('click', () => localInferenceController?.abort())
+element('on-device-inspect').addEventListener('click', () => {
+  const receipt = g2Journey.receipt, graph = g2Journey.review?.safeGraph
+  if (!receipt?.answer || !graph) return
+  activateWorkspaceTab('workbench')
+
+  const index = graph.edges.findIndex(edge => edge.source === receipt.answer.source && edge.target === receipt.answer.target && edge.type === receipt.answer.relationship)
+  const node = [...element('journey-visual-graph').querySelectorAll('.graph-node')].find(node => node.dataset.nodeId === receipt.answer.source)
+  node?.focus()
+  element('journey-visual-graph').querySelector('.graph-relationship[data-edge-index="' + index + '"]')?.click()
+  element('journey-visual-graph').querySelector('.graph-relationship[data-edge-index="' + index + '"]')?.click()
+  element('journey-visual-graph').querySelector('[data-action="source"]')?.click()
+})
 
 journeyRunButton.addEventListener('click', async () => {
   journeyRunButton.disabled = true
@@ -711,7 +960,7 @@ journeyDenyButton.addEventListener('click', () => {
 journeyApproval.addEventListener('change', updateG2Controls)
 
 journeyApproveButton.addEventListener('click', async () => {
-  if (!journeyApproval.checked) return
+  if (!journeyApproval.checked || cloudInferenceController || !firebaseApp || !appCheckConfigured || !appCheckVerified || g2Journey.state !== G2JourneyState.REVIEW) return
   const review = g2Journey.review
   if (!review || review.outgoingPayload !== g2ReviewedPayload) {
     journeyResult.textContent =
@@ -720,9 +969,11 @@ journeyApproveButton.addEventListener('click', async () => {
     return
   }
 
-  journeyApproveButton.disabled = true
-  journeyDenyButton.disabled = true
-  journeyApproval.disabled = true
+  const currentJourney = g2Journey
+  const epoch = ++cloudInferenceEpoch
+  const controller = new AbortController()
+  cloudInferenceController = controller
+  updateG2Controls()
   setJourneyStatus(G2JourneyState.SENDING)
   journeyResult.textContent =
     `Sending one approved pseudonymized graph payload to ${MODEL_NAME}. The reviewed bytes are transmitted unchanged...`
@@ -738,17 +989,19 @@ journeyApproveButton.addEventListener('click', async () => {
         generationConfig: {
           responseMimeType: 'application/json',
           responseSchema: CLOUD_GRAPH_SCHEMA,
+          maxOutputTokens: G2_MAX_OUTPUT_TOKENS,
         },
       },
     })
 
-    const receipt = await g2Journey.approveAndSend({
+    const receipt = await currentJourney.approveAndSend({
       approved: true,
       model: MODEL_NAME,
       provenance: EvidenceProvenance.SDK_REPORTED,
-      sender: createG2CloudSender({ model, reviewedPayload: g2ReviewedPayload }),
+      sender: createG2CloudSender({ model, reviewedPayload: review.outgoingPayload, signal: controller.signal }),
     })
 
+    if (epoch !== cloudInferenceEpoch || currentJourney !== g2Journey) return
     if (!isSdkReported(receipt.provenance)) {
       throw new Error(
         'The cloud result is not SDK-attributed; no verified evidence badge can be shown.',
@@ -770,6 +1023,7 @@ journeyApproveButton.addEventListener('click', async () => {
     ].join('\n')
     renderJourneyReceipt(g2Journey.receipt, 'CLOUD', { answer, localEdge, localGraph })
   } catch (error) {
+    if (epoch !== cloudInferenceEpoch || currentJourney !== g2Journey) return
     const state = g2Journey.state
     if (state === G2JourneyState.CLOUD_DONE || state === G2JourneyState.CLOUD_RESPONSE_INVALID) {
       if (state === G2JourneyState.CLOUD_DONE) g2Journey.recordResponseValidation(false)
@@ -793,6 +1047,7 @@ journeyApproveButton.addEventListener('click', async () => {
             provenance: EvidenceProvenance.BLOCKED,
             localProvenance: g2Journey.localProvenance,
             cloudProvenance: EvidenceProvenance.BLOCKED,
+            privacyGuard: g2Journey.privacyGuard,
             auditEntry: audit,
           },
           'CLOUD_FAILED',
@@ -800,7 +1055,10 @@ journeyApproveButton.addEventListener('click', async () => {
       }
     }
   } finally {
-    updateG2Controls()
+    if (epoch === cloudInferenceEpoch && currentJourney === g2Journey) {
+      cloudInferenceController = null
+      updateG2Controls()
+    }
   }
 })
 
@@ -822,18 +1080,8 @@ journeyRetryButton.addEventListener('click', async () => {
 })
 
 journeyExportButton.addEventListener('click', () => {
-  if (!g2ReceiptExport) return
-  const evidence = buildEvidenceReceipt({
-    ...g2ReceiptExport,
-    appCheck: {
-      verified: appCheckVerified,
-      provider: appCheckDebugEnabled
-        ? 'debug'
-        : appCheckSiteKey
-          ? 'recaptcha-enterprise'
-          : 'none',
-    },
-  })
+  const evidence = currentEvidenceReceipt()
+  if (!evidence) return
   const blob = new Blob([JSON.stringify(evidence, null, 2)], {
     type: 'application/json',
   })
@@ -843,6 +1091,35 @@ journeyExportButton.addEventListener('click', () => {
   link.download = `veil-proof-evidence-${Date.now()}.json`
   link.click()
   URL.revokeObjectURL(url)
+})
+
+journeyExportPdfButton.addEventListener('click', () => {
+  const report = evidenceReportFor(currentReportEvidence())
+  if (!report) {
+    journeyResult.textContent = 'BLOCKED — PDF export requires a complete sanitized receipt.'
+    return
+  }
+  const previousTitle = document.title
+  let restored = false
+  const restore = () => {
+    if (restored) return
+    restored = true
+    printReportRoot.hidden = true
+    printReportRoot.setAttribute('aria-hidden', 'true')
+    printReportRoot.replaceChildren()
+    document.title = previousTitle
+    window.removeEventListener('afterprint', restore)
+  }
+  renderEvidenceReport(printReportRoot, report)
+  printReportRoot.hidden = false
+  printReportRoot.removeAttribute('aria-hidden')
+  document.title = `VEIL PROOF evidence ${report.payload.hash.slice(0, 12)}`
+  window.addEventListener('afterprint', restore, { once: true })
+  try {
+    window.print()
+  } catch {
+    restore()
+  }
 })
 
 element('synthetic-input').textContent = SYNTHETIC_NOTE
@@ -898,16 +1175,6 @@ async function checkLocalAvailability() {
     return
   }
 
-  if (!firebaseApp) {
-    localAvailability = 'unavailable'
-    updateDocumentRoutes()
-    element('local-availability').textContent = 'Firebase web app config is incomplete.'
-    setStatus(localStatusEls, 'blocked', 'BLOCKED')
-    element('local-result').textContent =
-      'BLOCKED — Firebase AI Logic requires the local Firebase web app configuration, even though ONLY_ON_DEVICE mode will not call the cloud model.'
-    return
-  }
-
   const languageModel = globalThis.LanguageModel
   if (!languageModel || typeof languageModel.availability !== 'function') {
     localAvailability = 'unavailable'
@@ -919,9 +1186,10 @@ async function checkLocalAvailability() {
     return
   }
 
+  let availability
   try {
-    const availability = await Promise.race([
-      languageModel.availability(),
+    availability = await Promise.race([
+      languageModel.availability(nanoTextOptions()),
       new Promise((_, reject) => {
         setTimeout(
           () => reject(new Error('Prompt API availability check timed out.')),
@@ -929,29 +1197,39 @@ async function checkLocalAvailability() {
         )
       }),
     ])
-    localAvailability = availability
-    updateDocumentRoutes()
-    element('local-availability').textContent = availability
-    if (availability === 'unavailable') {
-      setStatus(localStatusEls, 'blocked', 'BLOCKED')
-      element('local-result').textContent =
-        'BLOCKED — Chrome reports that the on-device model is unavailable on this device.'
-      return
-    }
-
-    setStatus(localStatusEls, 'pending', 'NOT RUN')
-    element('local-result').textContent =
-      availability === 'available'
-        ? 'Ready. Firebase SDK inference has not run yet.'
-        : 'Ready to try. Chrome may download the on-device model after you start the test.'
-    localButton.disabled = false
   } catch (error) {
     localAvailability = 'check-failed'
     updateDocumentRoutes()
     element('local-availability').textContent = 'Availability check failed'
     setStatus(localStatusEls, 'blocked', 'BLOCKED')
     element('local-result').textContent = `BLOCKED — ${errorText(error)}`
+    return
   }
+
+  element('local-availability').textContent = availability
+
+  if (!firebaseApp) {
+    localAvailability = 'unavailable'
+    updateDocumentRoutes()
+    setStatus(localStatusEls, 'blocked', 'BLOCKED')
+    element('local-result').textContent =
+      `BLOCKED — Chrome reports the on-device model as ${availability}. Firebase web app configuration is still required for the Firebase AI Logic SDK check; no inference or model download has run.`
+    return
+  }
+
+  localAvailability = availability
+  updateDocumentRoutes()
+  if (availability !== 'available') {
+    setStatus(localStatusEls, 'blocked', 'BLOCKED')
+    element('local-result').textContent =
+      'BLOCKED - model is not already ready. Downloads require separate owner approval; no inference has run.'
+    return
+  }
+
+  setStatus(localStatusEls, 'pending', 'NOT RUN')
+  element('local-result').textContent =
+    'Ready. Firebase SDK inference has not run yet.'
+  localButton.disabled = false
 }
 
 localButton.addEventListener('click', async () => {
@@ -962,10 +1240,12 @@ localButton.addEventListener('click', async () => {
   element('local-result').textContent =
     'Initializing the Firebase AI Logic on-device model for one synthetic prompt. Cloud fallback is disabled.'
   try {
+    await requireReadyNano()
     const ai = getConfiguredAI()
     const model = getGenerativeModel(ai, {
       mode: InferenceMode.ONLY_ON_DEVICE,
       onDeviceParams: {
+        createOptions: nanoTextOptions(),
         promptOptions: { responseConstraint: LOCAL_GRAPH_SCHEMA },
       },
     })
@@ -1008,7 +1288,7 @@ localButton.addEventListener('click', async () => {
       `Model response:\n${responseText}`,
     ].join('\n')
   } catch (error) {
-    const blocked = /unavailable|not available|not supported|prompt api|on.device model/i.test(
+    const blocked = error instanceof NanoReadinessError || /unavailable|not available|not supported|prompt api|on.device model/i.test(
       errorText(error),
     )
     setStatus(localStatusEls, blocked ? 'blocked' : 'fail', blocked ? 'BLOCKED' : 'FAIL')
@@ -1182,8 +1462,7 @@ appCheckButton.addEventListener('click', async () => {
     'Requesting an App Check token only. No Firebase AI Logic model request will be sent.'
   try {
     const appCheck = initializeConfiguredAppCheck()
-    const { token } = await getToken(appCheck, true)
-    if (!token) throw new Error('Firebase App Check returned an empty token.')
+    await verifyAppCheckToken(() => getToken(appCheck, true))
 
     appCheckVerified = true
     appCheckStatus.textContent = 'Verified; token hidden'
@@ -1198,7 +1477,7 @@ appCheckButton.addEventListener('click', async () => {
     setStatus(cloudStatusEls, 'blocked', 'BLOCKED')
     if (appCheckDebugEnabled) {
       element('app-check-note').textContent =
-        'The debug token was not accepted. Register the current token privately in Firebase Console, then verify App Check again. Do not copy the token into chat or logs.'
+        'Verification did not complete. Check connectivity and existing debug-token registration privately; a timeout does not prove rejection. No automatic retry or model request was made.'
     }
     element('app-check-result').textContent =
       `BLOCKED — App Check verification failed; no Gemini request was sent. ${errorText(error)}`

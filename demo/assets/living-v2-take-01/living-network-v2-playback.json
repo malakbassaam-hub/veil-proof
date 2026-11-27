@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-21T13:14:03.378Z",
+  "pass": true,
+  "frames": [
+    {
+      "width": 1600,
+      "height": 900,
+      "currentTime": 0.8148,
+      "readyState": 4,
+      "file": "demo/assets/living-network-v2-early.png",
+      "sha256": "a5dbce78e6a9d075b8a1cd331881c3336af5a4586a573598dcacf78eac03fbfe"
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "currentTime": 8.5715,
+      "readyState": 4,
+      "file": "demo/assets/living-network-v2-selection.png",
+      "sha256": "1a0fbe9f31a2ad8425ec2ed4c40d74a120c0ea4354545987dd2722681d1908e0"
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "currentTime": 14.2062,
+      "readyState": 4,
+      "file": "demo/assets/living-network-v2-evidence.png",
+      "sha256": "28e45b9ab5342a7b8f4eb087c737e9fdb4962cbab6991ac6e2258ca8f879ae52"
+    }
+  ],
+  "measuredCaptureSeconds": 20.685405,
+  "containerDuration": "MediaRecorder WebM has no finite duration metadata; capture wall clock and advancing decoded frame times retained, final export needs remux verification",
+  "externalAttempts": [],
+  "pageErrors": [],
+  "modelRequests": 0,
+  "scope": "Decoded distinct actual local UI footage at 16:9, silent; no cloud/Nano or finished cinematic master claimed."
+}

@@ -1,0 +1,190 @@
+{
+  "date": "2026-11-21T11:06:22.234Z",
+  "label": "after-refined",
+  "browser": "Chrome/157.0.8103.79",
+  "shots": [
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\desktop-hero.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#overview",
+      "sha256": "9fc44954689c8ed2030a39a4e5f7d9e34d7fbea5329b00f4b08cd31a9a54b5e8"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\tablet-hero.png",
+      "width": 900,
+      "height": 1100,
+      "section": "#overview",
+      "sha256": "d736f597a809b7d8051b84873132fab560d2ffa9d817c866ef94f768d5692508"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\mobile-hero.png",
+      "width": 390,
+      "height": 1000,
+      "section": "#overview",
+      "sha256": "cbc519bd21463de8bb9b5c26adccf69b93833789ac73246edac69d2fd7c8e1d0"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\desktop-workbench.png",
+      "width": 1440,
+      "height": 1100,
+      "section": "#workbench",
+      "sha256": "04eae2d84bae35a52aca2cbe1854aa8230853bf447b3cbc1523d46f87f18e754"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\mobile-workbench.png",
+      "width": 390,
+      "height": 1000,
+      "section": "#workbench",
+      "sha256": "e38460cfd31ab5dfa836a246f30a1484fd9a3ce07ce6b63545ef66393502e900"
+    },
+    {
+      "file": "docs\\screenshots\\2026-11-21\\after-refined\\desktop-graph.png",
+      "width": 1440,
+      "height": 1000,
+      "section": "#journey-visual-graph",
+      "sha256": "107a0ebae6cf34f5023765a223156e6915b2c580ce12ea17168b9fd795c1d492"
+    }
+  ],
+  "pageErrors": [],
+  "externalAttempts": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/@vite/client"
+    },
+    {
+      "method": "GET",
+      "path": "/src/main.js"
+    },
+    {
+      "method": "GET",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "path": "/src/nano-readiness.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "/src/competition.css"
+    },
+    {
+      "method": "GET",
+      "path": "/src/competition-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_app-check.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/firebase_ai.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-benchmark.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/cloud-graph.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/privacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/local-inference.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/firebase-ai.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/consent-router.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/cloud-boundary.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/deterministic-extractor.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/document-review.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-journey.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-state-machine.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/g2-cloud.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/audit-sanitizer.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-view.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/workspace-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/evidence.js"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/vite/dist/client/env.mjs"
+    },
+    {
+      "method": "GET",
+      "path": "/node_modules/.vite/deps/index.esm-C0pJNAVj.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-preparation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/privacy-guard.js"
+    },
+    {
+      "method": "GET",
+      "path": "/src/graph-schema.js"
+    },
+    {
+      "method": "GET",
+      "path": "/veil-proof.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/veil-proof.svg"
+    }
+  ],
+  "modelRequests": 0
+}

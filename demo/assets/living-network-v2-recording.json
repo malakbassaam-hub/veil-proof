@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-21T13:35:36.970Z",
+  "source": "Actual Chrome compositor frames and actual settled milestone screenshots; locally encoded WebM",
+  "browser": "Chrome/157.0.8103.79",
+  "file": "demo/assets/living-network-v2.webm",
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "bytes": 291405,
+  "mime": "video/webm;codecs=vp8",
+  "measuredCaptureSeconds": 20.9852647,
+  "framesReceived": 40,
+  "framesPainted": 25,
+  "stages": [
+    {
+      "name": "Actual local synthetic analysis control; deterministic engine disclosed",
+      "atSeconds": 0
+    },
+    {
+      "name": "Actual graph reveal; finite staggered entrance",
+      "atSeconds": 2.4
+    },
+    {
+      "name": "Select actual person; only real neighbors/edges highlighted",
+      "atSeconds": 5.4
+    },
+    {
+      "name": "Inspect exact outgoing relationship and sanitized evidence",
+      "atSeconds": 8.9
+    },
+    {
+      "name": "Restore original labels and exact source excerpt locally",
+      "atSeconds": 13
+    },
+    {
+      "name": "Switch to a second actual directed relationship",
+      "atSeconds": 16.7
+    }
+  ],
+  "audio": false,
+  "modelRequests": 0,
+  "externalAttempts": [],
+  "pageErrors": [],
+  "scope": "Real local deterministic synthetic graph reveal/selection/source evidence. No Nano/cloud result, narration, editing, public upload or finished master claimed."
+}

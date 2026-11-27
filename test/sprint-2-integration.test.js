@@ -91,12 +91,45 @@ test('Firebase-style HTTP failures are eligible only by the allowed status matri
   }
 })
 
-test('stepper shows validation and unknown-delivery states without inventing cloud success', () => {
+test('five-stage stepper shows validation and export gating without inventing cloud success', () => {
   assert.equal(journeySteps('IDLE')[0].status, 'current')
+  assert.equal(journeySteps('LOCAL_RUNNING')[1].status, 'current')
+  assert.equal(journeySteps('REVIEW')[2].status, 'current')
   assert.equal(journeySteps('CLOUD_DONE')[3].status, 'current')
-  assert.equal(journeySteps('CLOUD_DONE', 'VALIDATED')[3].status, 'complete')
+  assert.equal(journeySteps('CLOUD_DONE', 'VALIDATED')[3].status, 'current')
+  assert.equal(journeySteps('CLOUD_DONE', 'VALIDATED', 0, true)[4].status, 'current')
   assert.equal(journeySteps('CLOUD_RESPONSE_INVALID')[3].status, 'error')
-  assert.equal(journeySteps('CONSENT_DENIED')[2].status, 'not-authorized')
-  assert.equal(journeySteps('CONSENT_DENIED', 'NOT_CHECKED', 1)[2].status, 'delivery-unknown')
-  assert.equal(journeySteps('LOCAL_UNAVAILABLE')[0].status, 'unavailable')
+  assert.equal(journeySteps('CONSENT_DENIED')[3].status, 'complete')
+  assert.equal(journeySteps('CONSENT_DENIED')[3].detail, 'kept local')
+  assert.equal(journeySteps('CONSENT_DENIED', 'NOT_CHECKED', 1)[3].detail, 'delivery unknown')
+  assert.equal(journeySteps('CONSENT_DENIED', 'NOT_CHECKED', 0, true)[4].status, 'current')
+  assert.equal(journeySteps('LOCAL_UNAVAILABLE')[0].status, 'complete')
+  assert.equal(journeySteps('LOCAL_UNAVAILABLE')[1].status, 'unavailable')
+  assert.equal(journeySteps('BLOCKED_BY_GUARD')[2].status, 'blocked')
+  assert.equal(journeySteps('BLOCKED_BY_GUARD')[3].status, 'not-authorized')
+  assert.equal(journeySteps('IDLE').length, 5)
+})
+
+test('every journey state maps to the approved five-stage presentation', () => {
+  const cases = [
+    ['IDLE', ['current', 'pending', 'pending', 'pending', 'pending']],
+    ['LOCAL_RUNNING', ['complete', 'current', 'pending', 'pending', 'pending']],
+    ['REVIEW', ['complete', 'complete', 'current', 'pending', 'pending']],
+    ['CONSENT_DENIED', ['complete', 'complete', 'complete', 'complete', 'current'], 'NOT_CHECKED', 0, true],
+    ['SENDING', ['complete', 'complete', 'complete', 'current', 'pending']],
+    ['CLOUD_DONE', ['complete', 'complete', 'complete', 'current', 'current'], 'VALIDATED', 0, true],
+    ['CLOUD_ERROR', ['complete', 'complete', 'complete', 'error', 'current'], 'NOT_CHECKED', 1, true],
+    ['CLOUD_RESPONSE_INVALID', ['complete', 'complete', 'complete', 'error', 'current'], 'INVALID', 1, true],
+    ['BLOCKED_BY_GUARD', ['complete', 'complete', 'blocked', 'not-authorized', 'pending']],
+    ['LOCAL_UNAVAILABLE', ['complete', 'unavailable', 'pending', 'pending', 'pending']],
+    ['LOCAL_AI_RUNNING', ['complete', 'current', 'complete', 'pending', 'pending']],
+    ['LOCAL_AI_DONE', ['complete', 'complete', 'complete', 'complete', 'current'], 'NOT_CHECKED', 0, true],
+  ]
+  for (const [state, expected, validation, attempts, exportAvailable] of cases) {
+    assert.deepEqual(
+      journeySteps(state, validation, attempts, exportAvailable).map((step) => step.status),
+      expected,
+      state,
+    )
+  }
 })

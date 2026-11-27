@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "veil-proof",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

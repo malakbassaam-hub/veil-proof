@@ -114,3 +114,37 @@ test('localizes a validated answer against the local rehydrated graph', () => {
     target: 'Cedar Labs',
   })
 })
+
+
+test('cloud sender exact bytes, bounded options and unwrapped SDK response', async () => {
+  const { createG2CloudSender, G2_REQUEST_TIMEOUT_MS } = await import('../src/g2-cloud.js')
+  const calls = [], result = { response: { text: () => '{}' } }, controller = new AbortController()
+  const send = createG2CloudSender({ model: { generateContent: async (...args) => { calls.push(args); return result } }, reviewedPayload: 'reviewed', signal: controller.signal })
+  await assert.rejects(send('reviewed '), { code: 'PAYLOAD_HASH_MISMATCH' })
+  assert.equal(calls.length, 0)
+  assert.equal(await send('reviewed'), result)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0][0], 'reviewed')
+  assert.equal(calls[0][1].timeout, G2_REQUEST_TIMEOUT_MS)
+  assert.ok(calls[0][1].signal instanceof AbortSignal)
+  assert.equal(calls[0][1].signal.aborted, false)
+})
+test('pre-aborted sender never invokes SDK', async () => {
+  const { createG2CloudSender } = await import('../src/g2-cloud.js')
+  let calls = 0; const controller = new AbortController(); controller.abort()
+  const send = createG2CloudSender({ model: { generateContent: () => { calls++ } }, reviewedPayload: '{}', signal: controller.signal })
+  await assert.rejects(send('{}'), { name: 'AbortError' }); assert.equal(calls, 0)
+})
+test('in-flight cancellation reaches SDK without retry', async () => {
+  const { createG2CloudSender } = await import('../src/g2-cloud.js')
+  let calls = 0; const controller = new AbortController()
+  const send = createG2CloudSender({ reviewedPayload: '{}', signal: controller.signal, timeoutMs: 1000, model: {
+    generateContent: (_, options) => { calls++; return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true })) },
+  } })
+  const pending = send('{}'); controller.abort()
+  await assert.rejects(pending, { name: 'AbortError' }); assert.equal(calls, 1)
+})
+test('invalid timeout stops before SDK access', async () => {
+  const { createG2CloudSender } = await import('../src/g2-cloud.js')
+  for (const timeoutMs of [0, -1, Infinity, NaN, 120001]) assert.throws(() => createG2CloudSender({ model: {}, reviewedPayload: '{}', timeoutMs }), RangeError)
+})

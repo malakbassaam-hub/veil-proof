@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-21T11:47:50.417Z",
+  "source": "Actual Chrome compositor frames plus stable milestone screenshots, encoded locally with canvas MediaRecorder",
+  "browser": "Chrome/157.0.8103.79",
+  "file": "demo/assets/real-workbench-take.webm",
+  "bytes": 1851065,
+  "mime": "video/webm;codecs=vp8",
+  "viewport": {
+    "width": 1440,
+    "height": 810
+  },
+  "framesReceived": 210,
+  "framesPainted": 197,
+  "stages": [
+    {
+      "name": "Hero - actual idle state",
+      "at": "2026-11-21T11:47:24.610Z"
+    },
+    {
+      "name": "Workbench - local deterministic analysis",
+      "at": "2026-11-21T11:47:28.270Z"
+    },
+    {
+      "name": "Actual grounded graph entrance",
+      "at": "2026-11-21T11:47:30.318Z"
+    },
+    {
+      "name": "Real connected node selection",
+      "at": "2026-11-21T11:47:33.080Z"
+    },
+    {
+      "name": "Actual local rehydrated labels",
+      "at": "2026-11-21T11:47:35.035Z"
+    },
+    {
+      "name": "Original and exact sanitized comparison",
+      "at": "2026-11-21T11:47:36.977Z"
+    },
+    {
+      "name": "Exact payload hash and consent gate",
+      "at": "2026-11-21T11:47:40.630Z"
+    },
+    {
+      "name": "Consent alone cannot bypass missing App Check",
+      "at": "2026-11-21T11:47:43.813Z"
+    },
+    {
+      "name": "Actual local-denial receipt - no cloud attempt",
+      "at": "2026-11-21T11:47:45.784Z"
+    }
+  ],
+  "audio": false,
+  "modelRequests": 0,
+  "externalAttempts": [],
+  "pageErrors": [],
+  "scope": "Silent real UI B-roll, not a finished 175-second demo. Local deterministic workbench and actual denial only; no live cloud/Nano performance portrayed."
+}
