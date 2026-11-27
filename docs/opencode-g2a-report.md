@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 # VEIL PROOF G2a Benchmark Diagnosis Report
 
 Date: 2026-11-18

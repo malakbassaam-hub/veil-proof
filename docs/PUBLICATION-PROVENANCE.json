@@ -1729,5 +1729,8 @@
     "docs/PUBLICATION-PROVENANCE.json"
   ],
   "publicationAuthorizedConditionally": true,
-  "publicationGate": "HELD_UNRESOLVED_NANO4_REQUIREMENT"
+  "publicationGate": "PRODUCT_PUBLISHED_NANO4_UNVERIFIED",
+  "projectionInventoryScope": "Historical November27 projection hashes before later corrections",
+  "currentDeployedSource": "3d18b75129ba3d7b0be76cb6fb1c2bd147eeaad2",
+  "productPublicationAuthorizedIndependentlyOfCompetition": true
 }

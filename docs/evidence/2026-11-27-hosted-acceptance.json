@@ -1,0 +1,66 @@
+{
+  "schema": "veil-proof-public-hosted-summary/v1",
+  "recordedAt": "2026-11-27T10:47:56.203Z",
+  "application": "https://veil-proof.web.app",
+  "runtimeCommit": "3d18b75129ba3d7b0be76cb6fb1c2bd147eeaad2",
+  "hostingVersion": "34d354c646251ee1",
+  "browserMode": "NORMAL_INTERACTIVE_CHROME",
+  "appCheck": {
+    "status": "PASS",
+    "exchangeHttp": 200,
+    "tokenReturned": true,
+    "tokenRetained": false
+  },
+  "g2": {
+    "status": "PASS",
+    "requests": 1,
+    "http": 200,
+    "reviewedBytes": 1709,
+    "reviewedTextSha256": "8c92324cabd7e0f0bed2089f915cf725e521fc36a3f6765faf356464a0af5e96",
+    "envelopeBytes": 2835,
+    "envelopeSha256": "82339c29282ba9f94b184893f3af64f9a88b9fd85793692016eb3f28f9480d3e",
+    "appCheckHeaderObserved": true,
+    "correlated": true,
+    "criteria": {
+      "exactlyOneModelRequest": true,
+      "requestCorrelatedToResponse": true,
+      "captureProvenanceMatches": true,
+      "expectedEndpoint": true,
+      "expectedModelMatches": true,
+      "expectedReviewDefined": true,
+      "reviewedTextPresent": true,
+      "reviewedTextHashMatches": true,
+      "reviewedBytesMatch": true,
+      "noOriginalLabelsInRequest": true,
+      "responseBodyObserved": true,
+      "appCheckHeaderObserved": true,
+      "responseStatusOk": true,
+      "answerValidatedIndependently": true,
+      "responseValidatedByApp": true,
+      "receiptEdgeMatches": true,
+      "inferenceSourceInCloud": true,
+      "receiptProvenanceMatches": true,
+      "receiptPayloadHashMatches": true,
+      "singleAuditedAttempt": true
+    },
+    "validatedEdge": {
+      "valid": true,
+      "source": "PERSON_001",
+      "relationship": "OWNS",
+      "target": "COMPANY_001"
+    },
+    "locallyRehydrated": true,
+    "receiptValidation": "VALIDATED",
+    "receiptSource": "in_cloud",
+    "receiptProvenance": "SDK_REPORTED",
+    "receiptAuditedAttempts": 1
+  },
+  "privateLedgerSha256": "0f0570fad0892dc6c700cc510ab50f889d18c06d03889fcb19f94dff8139d1e0",
+  "scope": "Sanitized summary of private observations, not raw capture/independent attestation. No credentials, token values, raw bodies, original identities or private documents.",
+  "limits": [
+    "Earlier headless403 retained; cause unproven",
+    "Local-browser negative T7 is not hosted negative proof",
+    "No new Nano generation; Nano4/full OS-offline unverified",
+    "Optional post-success screenshot incomplete; required proof already captured"
+  ]
+}

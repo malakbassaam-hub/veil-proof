@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](docs/RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 # VEIL PROOF preflight progress
 
 Scope: technical readiness only. Full product development remains deferred until ECHO is finished and the user explicitly authorizes it. No ECHO files or other projects are in scope.

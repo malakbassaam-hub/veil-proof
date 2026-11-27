@@ -1,3 +1,5 @@
+> Historical asset provenance, reconciled November 27. Private originals remain private; [current release](RELEASE-STATUS.md) is published.
+
 # Asset audit and filtered distribution
 
 Date: 2026-11-20. Scope: every tracked image/vector/document asset plus original production output. No external license lookup or network call was made; absent rights evidence is treated conservatively.
@@ -15,15 +17,15 @@ Date: 2026-11-20. Scope: every tracked image/vector/document asset plus original
 
 No tracked fonts, audio or video were found. Inline graph SVG is original application code; no third-party graph or icon package was introduced. Firebase/Gemini names are descriptive UI text, not logos. Dependency licenses and retained texts are separately inventoried in THIRD-PARTY-LICENSES.md / THIRD-PARTY-NOTICES.txt.
 
-The five unverified originals remain byte-identical to `C:\Users\user\AppData\Local\Temp\veil-proof-recovery-20261120-155913`; the hero SHA-256 is `881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c`. Machine inventory: `reports/evidence/2026-11-20-closeout-assets.json`. No original file/history is removed or rewritten.
+The five unverified originals remain byte-identical to `C:\Users\user\AppData\Local\Temp\veil-proof-recovery-20261120-155913`; the hero SHA-256 is `881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c`. Machine inventory retained privately, not distributed. No original file/history is removed or rewritten.
 
 The publication export copies only committed, allowed files into a new directory and uses git init, never clone/filter-repo/rebase. It has no source ancestry, old refs, remotes, reflogs or imported object database. It retains accurate pre-existing-code disclosure and the original source commit in a provenance manifest; a new root commit does not claim new authorship. The original complete history remains private and preserved. Unknown future artwork fails the allowlist.
 
-The original repository and original dist remain unsuitable for unfiltered publication. The isolated filtered candidate can be locally verified for owner review; publication still requires approval of project rights, the disclosed snapshot approach, destination account/name/visibility and push. Choosing the original full history instead requires resolving excluded-asset rights first.
+The original repository and original dist remain unsuitable for unfiltered publication. Owner subsequently authorized the reviewed filtered publication; public distribution uses sanitized ancestry. Choosing the original full history instead requires resolving excluded-asset rights first.
 
 ## November 21 isolated assets
 
-The new hero document/boundary motif is original inline SVG/CSS, not a stock image or copied mark. All PNGs under docs/screenshots/2026-11-21 and the demo/assets UI recordings/decoded frames were captured from this application using synthetic fixtures only. They are original project documentation/footage under the project license. System fonts are rendered, not redistributed as font files. No music, external photo/logo or model weights are bundled. Existing source/dependency notices remain intact; no new package is added. None of these isolated changes is authorized for publication yet.
+The new hero document/boundary motif is original inline SVG/CSS, not a stock image or copied mark. All PNGs under docs/screenshots/2026-11-21 and the demo/assets UI recordings/decoded frames were captured from this application using synthetic fixtures only. They are original project documentation/footage under the project license. System fonts are rendered, not redistributed as font files. No music, external photo/logo or model weights are bundled. Existing source/dependency notices remain intact; no new package is added. Later reviewed publication superseded this isolated-stage restriction; unreviewed media remains excluded.
 
 ## Living Network V2 - November 21
 

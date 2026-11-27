@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](../docs/RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 # VEIL PROOF - 175-second demo production package
 
 Date: 2026-11-21. YouTube target: 16:9, 175 seconds (2:55), English. This is a production-ready script/storyboard package with real silent B-roll, not a finished competition video. No narration/music/upload has been produced.

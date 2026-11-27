@@ -1,6 +1,6 @@
 # Pre-Existing Code and Submission-Period Disclosure
 
-Last updated: 2026-11-20
+Reconciled 2026-11-27; original chronology preserved.
 
 This disclosure is provided for the #BuildHybridAI 2026 submission. It is based on the repository's Git history and dated working reports. File modification times alone are not treated as proof because files may have been copied or restored.
 
@@ -22,11 +22,11 @@ The table distinguishes pre-existing material from early submission-period work 
 | Preflight documentation | `23fc882` and `bf632ff`, Nov 11 at 19:38/19:42 +0300 | These planning updates predate the Nov 12 00:30 +0300 opening. `1e0b52d` on Nov 12 at 16:20 +0300 is a later competition-period documentation update; it must not all be classified as pre-period work. |
 | Initial local-inference WIP | Commit `88b0680`, 2026-11-14 18:55 +0300 | `src/firebase-ai.js`, `src/local-inference.js`, and their tests were started after the period opened but before the repair and G2 work. |
 
-The scaffold includes unused assets: `src/assets/vite.svg`, `src/assets/javascript.svg`, `src/assets/hero.png`, and social/UI symbols in `public/icons.svg`. They are preserved, not claimed as original artwork. The raster's authorship and redistribution license are unverified. The Vite favicon was active before recovery; the UI now uses original `public/veil-proof.svg`. See `THIRD-PARTY-LICENSES.md` before publishing any assets.
+The original PRIVATE scaffold includes unused assets: `src/assets/vite.svg`, `src/assets/javascript.svg`, `src/assets/hero.png`, and social/UI symbols in `public/icons.svg`. Preserved privately and excluded from this public tree/history, not claimed as original artwork. The raster's authorship and redistribution license are unverified. The Vite favicon was active before recovery; the UI now uses original `public/veil-proof.svg`. See `THIRD-PARTY-LICENSES.md` before publishing any assets.
 
 ## Built or substantially updated during the submission period
 
-The following is the significant competition-period update. Most was recovered as uncommitted work on 2026-11-20; its checkpoint and validation are recorded in `reports/2026-11-20-codex-recovery.md`. A recovery commit does not prove the original creation date of each file:
+The following is the significant competition-period update. Most early work was recovered uncommitted on2026-11-20; checkpoint/validation remain in private recovery reports. A recovery commit does not prove the original creation date of each file:
 
 - Privacy guard with encoded, case, whitespace-split, zero-width, Base64, URL, and hex leak checks.
 - Consent router, explicit boolean approval, payload-hash binding, expiry, and revocation.
@@ -37,10 +37,10 @@ The following is the significant competition-period update. Most was recovered a
 - G2 cloud response validation, local rehydration, and sanitized evidence receipt.
 - Evidence provenance tags and the sanitized receipt export.
 - Document-review local-only redaction card and its stale-payload/consent invalidation tests.
-- Browser closeout, G1 verification, App Check repair, and the reports under `docs/reports/`.
+- Browser closeout, G1 verification, App Check repair, with reports retained privately.
 - Expanded automated tests covering privacy, consent, egress, retries, graph preparation, evidence provenance, and G2 behavior.
 
-The G1 real-cloud verification and G2a local-benchmark attempts were performed during the competition period. Their reports are dated and linked from `README.md` and `docs/VERIFICATION.md`.
+The G1 real-cloud verification and G2a local-benchmark attempts were performed during the competition period. Historical scopes are summarized in [verification](VERIFICATION.md).
 
 ## Third-party components and trademarks
 
@@ -57,17 +57,21 @@ Project-owned VEIL PROOF contributions are licensed under the Apache License, Ve
 ## What this disclosure does not claim
 
 - It does not claim that every uncommitted file was written entirely from scratch during the competition period.
-- It does not claim that the G2a Gemini Nano path or the hosted App Check path has passed.
+- Historical genuine on-device results and hosted App Check/cloud200 have scoped [verification](VERIFICATION.md); no exact Nano4/full offline claim.
 - It does not replace the official Devpost rules. The submitter must confirm eligibility, registration, platform selection, and the current submission-period boundary.
 
 ## Filtered publication preparation (November 20 final closeout)
 
-The private original retains its full history and all five unverified starter graphics. A separate publication review snapshot is prepared with those assets and the private planning DOCX excluded from both tree and history. It is initialized as an independent local repository; original objects, refs and ancestry are not imported. The source commit and this pre-existing-code chronology remain disclosed. A new snapshot root is not a claim that all work was authored at export time. Owner approval of project/code rights and the disclosed publication approach is still required. See `ASSET-AUDIT.md` and `reports/2026-11-20-final-closeout.md` for the tested candidate and exact exclusions.
+The private original retains its full history and all five unverified starter graphics. A separate publication review snapshot is prepared with those assets and the private planning DOCX excluded from both tree and history. It is initialized as an independent local repository; original objects, refs and ancestry are not imported. The source commit and this pre-existing-code chronology remain disclosed. A new snapshot root is not a claim that all work was authored at export time. The owner subsequently authorized filtered publication; unidentified third-party rights were not assumed. See [asset exclusions](ASSET-AUDIT.md); original closeout remains private.
 
 ## Filtered publication snapshot
 
 This distribution is an isolated filtered snapshot. Original commit IDs above document real chronology; their original objects remain in the private source archive and were not imported here. Five unverified graphics and the private planning DOCX are omitted. The new root commit is preparation metadata, not the date the underlying work was authored. See PUBLICATION-CANDIDATE.md and PUBLICATION-PROVENANCE.json.
 
-## November27 integration projection
+## November 27 integration projection
 
 OpenCode's interrupted local-first implementation was recovered and completed by Codex, with accurate engine/fallback provenance and preserved historical evidence. This release projection contains reviewed files over the existing public ancestry; original private commits/WIP/bundles remain preserved privately. No private history was rewritten or imported. Publication date is not claimed as creation date.
+
+## Later competition-period completion
+
+November 21-27 integrated genuine on-device inference, V3, truthful fallback, seven tabs, JSON/PDF and hosted App Check/cloud validation. The master audit changes documentation only; no creation dates or private ancestry are rewritten. Copilot/OpenCode/Codex engineering assistance is disclosed; Git attribution is not independent legal title proof.

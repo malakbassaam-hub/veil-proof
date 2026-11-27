@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](../docs/RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 ﻿# Living Network V2 - real graph reveal shot
 
 November 21, 2026 (Asia/Riyadh). Silent real local app capture, 1600 x 900 (16:9), target 20.5 seconds. This is a usable graph-reveal insert, not the finished 175-second film. No model, Nano, App Check or cloud controls are used. The workbench is explicitly the deterministic synthetic engine.

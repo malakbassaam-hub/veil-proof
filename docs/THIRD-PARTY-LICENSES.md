@@ -1,3 +1,5 @@
+> Current reviewed distribution is published; historical dependency inventory below is unchanged. [Release status](RELEASE-STATUS.md).
+
 # Third-party license and asset audit
 
 Date: 2026-11-20. Inventory from package-lock.json and installed package manifests; regenerate the machine inventory with scripts/repository-audit.mjs. This is an engineering inventory, not an ownership determination.
@@ -158,8 +160,8 @@ Full license texts discovered in installed production packages and Vite are reta
 | public/favicon.svg | Vite template mark; previously active favicon; still copied into the original dist by Vite | Rights unverified; preserve privately, exclude from publication candidate |
 | src/assets/vite.svg, src/assets/javascript.svg | Unused starter brand artwork, no retained per-asset license proof | Preserve privately, exclude from publication candidate |
 | public/icons.svg | Unused starter/social symbols; Vite still copies this public file into the original dist | Rights unverified; preserve privately, exclude from publication candidate |
-| src/assets/hero.png | Pre-existing raster with no retained authorship/license record | Preserved, unused; OWNER MUST verify redistribution rights before repository publication |
+| src/assets/hero.png | Pre-existing raster with no retained authorship/license record | Preserved privately; excluded from all public history because rights remain unknown |
 
-The source-history disclosure must retain these facts. Do not claim that the raster or every third-party icon is original or verified MIT artwork. No remote/push/publication is authorized.
+The source-history disclosure must retain these facts. Do not claim that the raster or every third-party icon is original or verified MIT artwork. Later authorized sanitized publication excluded these originals; no rights to them are claimed.
 
-November 20 final closeout: the review distribution is prepared as an independent filtered snapshot, with no imported original Git objects. The five unverified graphics and the private planning DOCX are omitted from its tree and history. `public/veil-proof.svg` and the three project UI screenshots are the only approved file assets. No fonts, audio or video files are tracked. The original DOCX has no embedded media but is conservatively kept private. See `ASSET-AUDIT.md` and the closeout report for manifest, hashes, verification and owner sign-off.
+November 20 final closeout: the review distribution is prepared as an independent filtered snapshot, with no imported original Git objects. The five unverified graphics and the private planning DOCX are omitted from its tree and history. `public/veil-proof.svg` and the three project UI screenshots are the only approved file assets. No fonts, audio or video files are tracked. The original DOCX has no embedded media but is conservatively kept private. See [asset audit](ASSET-AUDIT.md); closeout originals remain private.

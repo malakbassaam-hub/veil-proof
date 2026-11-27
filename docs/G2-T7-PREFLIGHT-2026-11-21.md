@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 > Historical preflight. Superseded current evidence and authorization: November 23 blockers review (private historical record; not distributed). Node G2 200 exists; strict T7 remains BLOCKED. Fresh owner approval is required for any further cloud request. The unused old ceiling is not permission.
 
 # G2/T7 preflight - 2026-11-21

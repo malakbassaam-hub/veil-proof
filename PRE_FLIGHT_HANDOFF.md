@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](docs/RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 # VEIL PROOF final preflight handoff
 
 **Checkpoint:** `bf632ff` is the prior preflight checkpoint. This update records technical preflight evidence only; it does not start full product development. All work remains in this repository.

@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD - superseded for current status.** Original dated outcomes/instructions below are preserved, not current release authorization. See [current release](../docs/RELEASE-STATUS.md). Private reports/footage referenced below are intentionally not distributed and are not installation prerequisites.
+
 # VEIL PROOF - final 175-second storyboard
 
 Target: 16:9, 1920x1080 or 1440x810, 30 fps, English, 2:55 maximum. Use the tested isolated runtime only. Record actual UI, synthetic data, and honest blocked states. This is a production plan, not a finished video.

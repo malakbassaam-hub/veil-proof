@@ -1,6 +1,8 @@
+> Historical genuine proof; exact model/offline limits remain. Do not start new diagnostics as part of this audit.
+
 # Product on-device proof — 2026-11-22
 
-Runtime source: `4db76fe67cceed48b2180e5e2e819514cfa83af9`. This isolated implementation has not been pushed or deployed.
+Historical runtime source: `4db76fe67cceed48b2180e5e2e819514cfa83af9`. Subsequently integrated into the public product; this record describes November 22 capture, not a new generation. [Current release](RELEASE-STATUS.md).
 
 ## What is proven
 
@@ -18,7 +20,7 @@ The evidence captures all 30 runtime source-file SHA-256 hashes. Its `baseCommit
 - Full offline model operation remains pending. Temporary test-tab network emulation is also narrower than disconnecting every OS/browser transport. Do not promote either to all-interface offline proof.
 - The observed SDK response keys contain no `modelVersion`; the current integration has no session-bound exact-model identity. `on_device` cannot establish Nano 4. Product receipts therefore say `modelVersion: UNVERIFIED` and `offlineProof: NOT_ESTABLISHED`.
 - SDK/native observations and local hashes are app-generated evidence, not cryptographic hardware attestation. Unit mocks and readiness simulations are separately labeled.
-- Live G2 cloud, negative App Check T7 and hosted App Check remain unverified. No cloud inference was performed in this sprint.
+- November 22 capture performed no cloud inference. Later hosted G2/App Check200 and local negative T7 are separate [verification](VERIFICATION.md) evidence.
 
 A separate read-only check of persistent storage on the actual successful inference origin found zero localStorage entries and one IndexedDB record containing only Firebase heartbeat metadata. No unexpected or graph-shaped records were found. Storage evidence (private historical record; not distributed). This is not an inspection of the earlier tab's sessionStorage or native model memory; do not claim that the SDK writes no storage.
 
@@ -26,7 +28,7 @@ A separate read-only check of persistent storage on the actual successful infere
 
 1. Install with `npm ci` (Windows: `npm.cmd ci`); start `npm run dev`.
 2. In existing Chrome with its model already available, click **Analyze synthetic case** and review the graph.
-3. Click **Answer on device · no cloud**. This clears cloud approval and makes one bounded local attempt. Cancel is available; unavailable/download-required states never initialize the model.
+3. Click **Run local analysis**. This clears cloud approval and makes one bounded local attempt; the current product may complete with an explicitly attributed deterministic fallback, which is not genuine inference proof. Cancel is available; unavailable/download-required states never initialize the model.
 4. Inspect SDK source, validation, prompt/review hashes and provenance. **Explore this relationship** selects the actual validated edge. Download the sanitized evidence receipt if needed.
 5. A new local attempt requires **Start a new journey**. A separate cloud attempt always requires its own exact-byte approval and App Check verification.
 
@@ -34,7 +36,7 @@ Do not enable flags, switch/configure profiles, download models or send cloud re
 
 ## Verify retained evidence without generation
 
-From the captured workspace:
+From the PRIVATE captured workspace only (input is intentionally not distributed):
 
 ```powershell
 node scripts/verify-product-proof.mjs docs/reports/evidence/2026-11-22-product-on-device-csp.json

@@ -1,3 +1,5 @@
+> Feature verification record: original captured screenshots are private/not distributed. Current published status is in [RELEASE-STATUS](RELEASE-STATUS.md); historical no-publication statements below describe the feature sprint only.
+
 # Living Network V3
 
 This local feature starts from safe commit `7d60ef6`. In the workbench, select **Explore Living Network V3** or open `#network-v3`. The explorer contains an authored fictional case with **20 entities (12 people, 8 organizations) and 32 directed relationships**. It is separate from the original seven-node, consent-bound G2 fixture.

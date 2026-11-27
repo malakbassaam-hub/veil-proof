@@ -1,19 +1,19 @@
-# Three-minute local judging route
+# Three-minute judging route
 
-This reproducible route uses synthetic fixtures, deterministic extraction and an explicit local decision. It does not demonstrate Nano inference, real cloud inference, full OS-offline operation or hosted App Check. No credentials or model installation are required. Do not click App Check verification, Run local analysis, cloud approval, or Advanced manual model diagnostics during this route.
+**Open https://veil-proof.web.app.** No login, credentials, model generation or attestation request is needed for this deterministic route. Local alternative: npm ci; npm run build; npm run preview -- --host 127.0.0.1 --port 4173 --strictPort; open http://127.0.0.1:4173.
 
-Start with Node.js 24 / npm 11 and a fresh checkout without .env.local. Run npm ci, npm run build, then npm run preview -- --host 127.0.0.1 --port 4173 --strictPort. Open http://127.0.0.1:4173. The host can remain connected; this route is local-only, not proof of OS network isolation. The automated browser test additionally blocks external page requests before sending them.
-
-| Time | Action | Evidence to explain |
+|Time|Action|Explain|
 |---|---|---|
-| 0:00-0:20 | Open Overview, then Workbench; expand Read the approved synthetic case. | Seven product areas; fictional source; no document upload or inference. |
-| 0:20-1:00 | Analyze synthetic case; inspect the grounded graph and exact sanitized payload. | Seven pseudonymous nodes/eight relations. Reviewed text is 1,709 UTF-8 bytes; SHA-256 8c92324cabd7e0f0bed2089f915cf725e521fc36a3f6765faf356464a0af5e96. Approval remains unchecked. |
-| 1:00-1:25 | Focus/select a graph node/relationship; toggle original labels locally. | Source evidence and inspector synchronize; outgoing text/hash stay pseudonymous and unchanged. Arrow keys traverse graph nodes. |
-| 1:25-1:50 | Choose Keep local only in Privacy Decision. | LOCAL_ONLY, DETERMINISTIC_LOCAL, zero egress attempts/NOT_ATTEMPTED. Receipt contains no original labels/map. No Gemini inference is claimed. |
-| 1:50-2:25 | Open Evidence & Reports; download sanitized JSON and export the PDF. | PDF export was disabled until **Keep local only** produced the evidence receipt. Canonical JSON and the sanitized three-page human-readable PDF exclude original labels, payload bytes and the rehydration map. |
-| 2:25-2:50 | Open Living Network; select a relationship, inspect its exact source sentence, use filters or pause flow. | Separate authored V3 case: 20 fictional entities, 32 validated directed relations. Particles represent relation direction, not network traffic. |
-| 2:50-3:00 | Explain the limits and reset Workbench. | Genuine SDK on_device results are historical. Controlled localhost browser G2/T7 evidence exists but hosted proof is not established; full offline proof and exact Nano version remain unverified. |
+|0:00-0:20|Overview; open Living Network.|Privacy you can see. Control you can prove.|
+|0:20-0:45|Select relation/source, filter/pause flow; continue to Workbench.|20 fictional nodes/32 reviewed relations; particles show direction, not network traffic. Separate case.|
+|0:45-1:20|Analyze synthetic case; inspect7-node/8-edge graph and exact text.|Deterministic grounding, local identities/map,1709-byte reviewed payload and displayed hash.|
+|1:20-1:50|Privacy Decision: approval unchecked; choose Keep local only.|No cloud send; real local decision creates receipt and local rehydration.|
+|1:50-2:20|Evidence & Reports: provenance, JSON download/PDF export.|Valid receipt required. Original labels/text/map excluded. Print/save PDF; tested layout targets3pages.|
+|2:20-2:45|Verify this evidence; Engine Room.|SDK vs app vs independent observations. Genuine hosted App Check/cloud200 retained; this deterministic route itself makes no model claim.|
+|2:45-3:00|Return to case; explain limits.|Historical on_device is genuine; fallback is deterministic. Nano4/full OS-offline unverified.|
 
-PDF export begins disabled and becomes available only after an actual privacy decision generates a valid evidence receipt; the demo's **Keep local only** step is what enables it. The optional **Run local analysis** control tries an already-available Chrome built-in model and automatically completes with the deterministic engine only when that bounded attempt is unavailable, fails, or times out; the result and receipt label the fallback `DETERMINISTIC_LOCAL`, never Gemini Nano. This judging route does not need that control. If optional local AI is unavailable or fails, continue this deterministic route; do not retry or infer cloud authorization. Local-only does not certify anonymity: originals and the name map remain in page memory/local views; known-identifier scanning has limits. Review each cloud approval separately outside this demo.
+Payload SHA-256:8c92324cabd7e0f0bed2089f915cf725e521fc36a3f6765faf356464a0af5e96. Navigation preserves state and grants no consent. Exports begin disabled; Keep local only produces the decision/receipt that unlocks them.
 
-Local browser regression: with a built app, run `node scripts/browser-smoke.mjs http://127.0.0.1:4173`. The integrated workspace passes **264/264 unit tests** and **66/66** production browser checks, including the seven-tab route, graph geometry, JSON/PDF export, three-page bound, responsive overflow and Back/Forward history. This uses a temporary headless Chrome test profile, blocks external page traffic and never clicks a generation/attestation control. Chrome must be installed; CHROME_PATH can select its binary. No AI flags/model download are required. Manual screen-reader and physical-phone validation remain separate.
+Optional cloud demonstration is separate: normal interactive Chrome, explicitly Verify App Check in Engine Room, then exact-byte review/approval in Privacy Decision. It makes real provider requests and needs authorized project/quota access. Existing genuine evidence already establishes the hosted run; do not repeat inference merely for verification. Do not click local analysis or Advanced diagnostics during this no-generation route.
+
+Optional local analysis uses an already-ready model or truthfully labeled deterministic fallback; unnecessary for the reliable3minute path. No downloads/flags needed. [Verification](VERIFICATION.md), [Nano proof](ON-DEVICE-PROOF.md), [limits](PRIVACY-SECURITY.md).

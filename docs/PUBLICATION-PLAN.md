@@ -1,9 +1,9 @@
-# November 27 publication plan
+# Publication record and safe updates
 
-Owner authorizes publication/deployment only after security and release-critical gates pass. Existing public repository: https://github.com/malakbassaam-hub/veil-proof, main8566a84 at inspection. Preserve its public ancestors; no force push, --mirror, --all or private source ancestry.
+Product is published at https://github.com/malakbassaam-hub/veil-proof and https://veil-proof.web.app. Owner accepted documented Nano-version limits for product publication independently of competition eligibility. Earlier product holds are superseded; Nano4 remains UNVERIFIED.
 
-Prepare a filtered committed worktree outside the private source. Exclude unknown-rights assets, private Master Plan/configuration, private technical reports/captures, profiles, media not on the reviewed allowlist, bundles and generated output. Overlay only those reviewed files onto a clone of public main; create a normal descendant commit. New source commit IDs are provenance metadata only, not imported private objects. Preserve accurate DISCLOSURE and all upstream NOTICE/license texts.
+Deployed3d18b75 is a normal descendant of9264b43 on sanitized public ancestry. Original private histories/WIP/backups remain preserved, never pushed. Five unknown-rights graphics/private Master Plan and private config/reports/profiles/traces/bundles remain excluded.
 
-Audit every reachable candidate object and asset, install from the unchanged lockfile, run full unit/build/browser checks and compare runtime files to the tested private completion. Fetch current origin main and require the inspected base to remain its ancestor before a normal fast-forward push. Never overwrite concurrent public work. A changed base requires integration/review first. Verify public clone/commit/license and fresh-clone checks only after an authorized successful push.
+For updates: inspect current remote main, preserve recovery, review intended delta, scan files/history/assets and run affected checks. Push a normal descendant without force/mirror/all. Changed remote work requires review/integration, never overwrite. Verify actual public content.
 
-Mandatory Web Nano4 attribution remains unresolved; do not fabricate eligibility or substitute deterministic fallback. If it remains a critical unresolved requirement, stop publication/deployment as instructed. No further Nano diagnostics are authorized in this sprint. Hosted App Check must be verified separately; localhost debug PASS is not a hosted result. Hosting requires existing project veil-proof on owner-confirmed Spark; no billing or new project.
+Documentation-only commits do not require redeployment. Runtime edits require build/security/affected browser checks, authorized existing-site deploy and served hashes. Never deploy repository root or enable billing. [Deployment](DEPLOYMENT-PREREQUISITES.md), [status](RELEASE-STATUS.md). This guide grants no model/settings authorization.

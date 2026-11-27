@@ -1,3 +1,5 @@
+> Historical rights inventory with November 27 status reconciliation; ownership conclusions remain scoped engineering findings.
+
 # Publication rights review
 
 Date: 2026-11-20. Starting publication candidate: 970cbc71b76d436d16830f81ba46c33fc7d46b0e. Authorized destination: public malakbassaam-hub/veil-proof.
@@ -8,8 +10,8 @@ The retained counter helper matches the official Vite create-vite vanilla templa
 
 All 177 dependency lock entries are inventoried. Production entries declare Apache-2.0, MIT, BSD-3-Clause, ISC or 0BSD; optional development build-tool packages also include MPL-2.0. No vendored development binaries or node_modules are committed. Existing full license/notice collection is retained; development tooling is installed from upstream, not relicensed. No font files are redistributed; CSS uses system fonts. No third-party logos, photos, audio or video remain.
 
-The only four file assets are the original VP geometry SVG and three original UI screenshots. All screenshots were visually inspected: project UI and synthetic fixtures only, no credentials or personal documents. Inline graph/UI shapes are project code. Five unknown-rights starter graphics and the private Master Plan are absent from every candidate tree and object; their original private copies and backups are preserved. Unknown rights were resolved by exclusion, not assumption.
+At November 20 review the four approved assets were original VP SVG/three UI screenshots. Later graph geometry is original code, not new external media. All screenshots were visually inspected: project UI and synthetic fixtures only, no credentials or personal documents. Inline graph/UI shapes are project code. Five unknown-rights starter graphics and the private Master Plan are absent from every candidate tree and object; their original private copies and backups are preserved. Unknown rights were resolved by exclusion, not assumption.
 
 Secret review covers all candidate objects and every historical path. The private API key/debug token are absent; credential-shaped test strings are synthetic. Expanded configuration matches are the project name, a public Firebase app identifier in a historical report, and a misplaced setup instruction, not authentication credentials. The app identifier is public client metadata, not authorization. No original config file is included. No raw private network trace is included. Detection is bounded, not a mathematical guarantee.
 
-No unresolved identifiable third-party redistribution blocker remains for this filtered source distribution. Live G2, Nano, hosted App Check and submission eligibility remain separate unverified product gates. This review does not claim those integrations passed.
+No unresolved identifiable third-party redistribution blocker remains for this filtered source distribution. Current hosted G2/App Check and historical Nano scopes are recorded in [release status](RELEASE-STATUS.md). This audit establishes neither exact model identity nor submission eligibility.
