@@ -10,7 +10,7 @@ Node 22.12+ (24 LTS recommended); npm ci; npm run build; npm run preview -- --ho
 
 Supply matching VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID and VITE_FIREBASE_APP_CHECK_RECAPTCHA_ENTERPRISE_SITE_KEY at build time. Optional auth domain is documented in [root environment example](../.env.example). No production configuration file/debug token is distributed. Public identifiers do not replace consent, App Check or service authorization.
 
-Enterprise SCORE provider/key must match the web app/project and allow the HTTPS domain. Existing production was verified for veil-proof.web.app; allowed-domain configuration includes veil-proof.firebaseapp.com. API/model availability, Spark quota and account permissions are external prerequisites. Never enable billing, create credentials or change enforcement to make tests pass.
+Enterprise SCORE provider/key must match the web app/project and allow the HTTPS domain. Existing production was verified for veil-proof.web.app; the previously approved allowed-domain additions were veil-proof.web.app and veil-proof.firebaseapp.com. API/model availability, Spark quota and account permissions are external prerequisites. Never enable billing, create credentials or change enforcement to make tests pass.
 
 App Check initializes before getAI. Explicit verification contacts providers; token values remain hidden. Use normal interactive Chrome: earlier headless403 did not reproduce in this mode, but private scoring cause is unproven. Never spoof identity or lower security thresholds.
 

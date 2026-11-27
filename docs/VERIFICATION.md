@@ -5,6 +5,7 @@
 | Evidence | Result and scope |
 |---|---|
 |Retained baseline|264 units/66 production-browser/45 MOCK fallback checks and build PASS before final two-file correction; reused, not all rerun on3d18b75.|
+|Master acceptance audit|14 fresh hosted checks PASS across7 tabs, empty/decision/receipt states, narrative links, mobile fit and zero provider/model requests;111 internal Markdown links resolve;16 external URLs returned200.|
 |Final correction|17 units/21 MOCK browser checks and build PASS: result presentation, provenance and navigation.|
 |Actual hosted journey|17 PASS:7 tabs, state/hash continuity, no consent on navigation, gated/sanitized reports and mobile fit.|
 |Hosted App Check|Genuine token exchange200 PASS in interactive Chrome; prior headless403 retained.|
