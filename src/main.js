@@ -463,6 +463,12 @@ function showLocalAnalysisComplete(receipt) {
     (fallback ? '. Fallback: ' + receipt.fallback.reason : '. No deterministic fallback used.') +
     '. Exact Nano version UNVERIFIED; independent offline inference NOT ESTABLISHED. No cloud sender called.'
   setStatus([onDeviceStatus], fallback ? 'deterministic' : 'pass', 'LOCAL ANALYSIS COMPLETE')
+  journeyResult.textContent = [
+    'Local Analysis Complete',
+    'Selected relationship: ' + receipt.answer.source + ' → ' + receipt.answer.relationship + ' → ' + receipt.answer.target,
+    'Rehydrated only here: ' + receipt.localEdge.source + ' → ' + receipt.localEdge.relationship + ' → ' + receipt.localEdge.target,
+    'No cloud sender was called. Inspect Evidence & Reports for engine attribution and limits.',
+  ].join('\n')
   if (fallback) {
     onDeviceProgress.textContent =
       'Completed locally with the deterministic engine. The built-in model was unavailable or did not produce a verified result. No cloud sender was called, and Gemini Nano is not claimed.'
@@ -859,16 +865,10 @@ onDeviceButton.addEventListener('click', async () => {
       try {
         const receipt = current.completeDeterministicFallback({ observation: failed, reason })
         showLocalAnalysisComplete(receipt)
-        element('on-device-edge').textContent = 'Deterministic selection: ' + receipt.answer.source + ' -> ' + receipt.answer.relationship + ' -> ' + receipt.answer.target
+        element('on-device-edge').textContent = receipt.answer.source + ' → ' + receipt.answer.relationship + ' → ' + receipt.answer.target
         element('on-device-local-edge').textContent = 'Rehydrated only here: ' + receipt.localEdge.source + ' -> ' + receipt.localEdge.relationship + ' -> ' + receipt.localEdge.target
         element('on-device-answer').hidden = false
         setJourneyStatus(current.state)
-        journeyResult.textContent = [
-          'Local Analysis Complete - the deterministic local engine completed the analysis from an edge already present in the reviewed graph.',
-          'The built-in model was unavailable or did not return a verified result. No cloud sender was called.',
-          'Engine attribution: ' + localAnalysisEngineLabel(receipt.analysisEngine) + '.',
-          'Fallback reason: ' + receipt.fallback.reason + '.',
-        ].join('\n')
         renderJourneyReceipt(receipt, 'LOCAL_ONLY', { answer: receipt.answer, localEdge: receipt.localEdge, localGraph: receipt.graph })
         return
       } catch (fallbackError) {

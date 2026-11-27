@@ -368,7 +368,7 @@ function buildEvidence() {
       'EVIDENCE & REPORTS',
       'The decision leaves a receipt.',
       'The JSON receipt is the canonical machine-readable artifact. The PDF is a human-readable, sanitized projection of the same reviewed decision. Neither one is network attestation.',
-      [['Back to Privacy Decision', 'decision', 'button-dark'], ['Run a new journey', 'workbench', 'button-dark']],
+      [['Verify this evidence →', 'verify', 'button-accent'], ['Back to Privacy Decision', 'decision', 'button-dark'], ['Run a new journey', 'workbench', 'button-dark']],
     ),
   )
 
