@@ -2,6 +2,8 @@
 
 **Privacy you can see. Control you can prove.**
 
+**[Read the Technical Overview & Evaluation Guide (PDF)](docs/VEIL-PROOF-Technical-Overview.pdf)** — architecture, privacy boundaries, verified evidence and evaluation steps.
+
 **[Open the live application](https://veil-proof.web.app)** | [Three-minute judging guide](docs/JUDGING-DEMO.md) | [Verified release status](docs/RELEASE-STATUS.md)
 
 Sensitive work contains more than a question: identities, relationships and context that a cloud model may not need. VEIL PROOF makes that boundary visible. Analyze locally, explore grounded relationships, review exactly what would leave, and decide before the cloud is allowed to see it.
